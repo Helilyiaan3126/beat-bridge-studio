@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>为什么蚂蚁摔不死，大象却会碎？— Vanilla Canvas Animation</title>
+<style>
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    background: #060911;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  canvas {
+    display: block;
+    width: 1280px;
+    height: 720px;
+  }
+</style>
+</head>
+<body>
+<!-- Completely vanilla standalone HTML5 Canvas animation using native requestAnimationFrame + performance.now()!
+     Zero SDK, zero framework imports — double-click to play in any browser, or record frame-exact via tools/capture.mjs. -->
+<canvas id="stage" width="1280" height="720"></canvas>
+<script>
+(() => {
+  const canvas = document.getElementById("stage");
+  const ctx = canvas.getContext("2d");
+  const W = 1280, H = 720;
+  const BPM = 170;
+  const SPB = 60 / BPM;
+  const TOTAL_DUR = 42.13;
+
+  const FONT_SANS = '"PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif';
+  const FONT_SERIF = '"Songti SC", "STSong", "Noto Serif SC", Georgia, serif';
+  const FONT_MONO = 'ui-monospace, "Cascadia Mono", Consolas, monospace';
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const outCubic = (x) => { const t = clamp(x, 0, 1); return 1 - Math.pow(1 - t, 3); };
+  const inOutCubic = (x) => { const t = clamp(x, 0, 1); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+  const smoothstep = (e0, e1, x) => { const t = clamp((x - e0) / Math.max(1e-6, e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
+  const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123; return s - Math.floor(s); };
+
+  function glowStroke(color, blur, width) {
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.shadowColor = color; ctx.shadowBlur = blur;
+  }
+  function clearShadow() { ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; }
+
+  // Natural-language timeline boundaries from rhythm.md (in seconds, vibed at 170 BPM)
+  const CHAPTERS = [
+    { id: "intro",   t0: 0.000,  t1: 5.647,  accent: "#e8c56b", narr: "从十层楼扔下一只蚂蚁，它落地拍拍灰就跑了；换作一头大象，后果却完全相反。" },
+    { id: "wind",    t0: 5.647,  t1: 11.294, accent: "#6ec9e8", narr: "先看真实风洞对比：蚂蚁终端速度只有每小时 6.4 公里，像轻轻走下台阶；大象却携带着百万倍冲击能量。" },
+    { id: "cube",    t0: 11.294, t1: 16.941, accent: "#f08c55", narr: "幕后推手叫平方-立方律：边长放大 L 倍，表面积和截面积只涨 L²，体重却暴涨 L³！" },
+    { id: "curve",   t0: 16.941, t1: 22.588, accent: "#ff6b78", narr: "每放大十倍，迎风减速的能力就被体重狠狠甩开十倍——微小的身躯，天生自带降落伞！" },
+    { id: "mallet",  t0: 22.588, t1: 28.235, accent: "#c9b3ff", narr: "所以，童话里哪怕有一柄万宝槌，把小人族直接放大一百倍，他们连站起身都会压断自己的腿。" },
+    { id: "march",   t0: 28.235, t1: 31.059, accent: "#e8c56b", narr: "于是进化必须重写全部设计：大象的腿柱变粗，鲸鱼干脆搬进海洋！" },
+    { id: "ribbon",  t0: 31.059, t1: 36.706, accent: "#ffd166", narr: "从微小昆虫到百吨蓝鲸，每一种生命形态，都是向平方-立方律递交的终极答卷！" },
+    { id: "outro",   t0: 36.706, t1: 42.130, accent: "#e8c56b", narr: "下一次看到蚂蚁从桌边掉下去，记得它正在享受只属于小人国的温柔重力。" },
+  ];
+
+  function drawAnt(x, y, scale, rot, color, alpha, tSec) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(scale, scale);
+    ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.strokeStyle = color;
+    ctx.lineCap = "round"; ctx.lineWidth = 2.2; ctx.shadowColor = color; ctx.shadowBlur = 14;
+    ctx.beginPath(); ctx.ellipse(-26, 2, 16, 11, -0.15, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, 0, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(19, -2, 8.5, 7, 0.1, 0, Math.PI * 2); ctx.fill();
+    const wig = Math.sin(tSec * 14) * 3.5;
+    for (const [x0, y0, x1, y1, x2, y2] of [
+      [-6, 4, -18, 18 + wig, -28, 25 - wig * 0.6],
+      [0, 5, 2, 20 - wig, -4, 28 + wig * 0.5],
+      [8, 4, 20, 17 + wig, 29, 24 - wig * 0.5],
+      [-6, -3, -17, -15 - wig, -26, -20 + wig * 0.5],
+      [2, -4, 5, -17 + wig, 10, -23 - wig * 0.4],
+      [9, -3, 20, -14 - wig, 28, -19 + wig * 0.5],
+    ]) {
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    }
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(25, -5); ctx.quadraticCurveTo(35, -14 + wig * 0.4, 42, -11);
+    ctx.moveTo(25, -1); ctx.quadraticCurveTo(36, -6 - wig * 0.4, 43, -2);
+    ctx.stroke();
+    ctx.restore(); clearShadow();
+  }
+
+  function drawElephant(x, y, scale, rot, fill, stroke, alpha) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(scale, scale);
+    ctx.globalAlpha = alpha; ctx.fillStyle = fill; ctx.strokeStyle = stroke;
+    ctx.lineWidth = 2.4; ctx.shadowColor = stroke; ctx.shadowBlur = 18;
+    ctx.beginPath();
+    ctx.moveTo(-72, -10);
+    ctx.bezierCurveTo(-78, -56, -18, -74, 34, -56);
+    ctx.bezierCurveTo(60, -52, 82, -32, 86, -6);
+    ctx.bezierCurveTo(94, 16, 104, 34, 92, 46);
+    ctx.bezierCurveTo(84, 52, 76, 42, 78, 30);
+    ctx.bezierCurveTo(78, 12, 68, 4, 62, 16);
+    ctx.lineTo(58, 66); ctx.lineTo(34, 66); ctx.lineTo(30, 26);
+    ctx.lineTo(-14, 28);
+    ctx.lineTo(-18, 66); ctx.lineTo(-42, 66); ctx.lineTo(-44, 24);
+    ctx.bezierCurveTo(-64, 22, -74, 8, -72, -10);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(36, -42); ctx.bezierCurveTo(10, -48, 2, -12, 22, 6); ctx.bezierCurveTo(36, 12, 46, -8, 42, -34);
+    ctx.stroke();
+    ctx.strokeStyle = "#f4efe6"; ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(68, 8); ctx.quadraticCurveTo(86, 18, 96, 8); ctx.stroke();
+    ctx.restore(); clearShadow();
+  }
+
+  function drawBlueWhale(x, y, scale, rot, tSec, alpha) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(scale, scale);
+    ctx.globalAlpha = alpha;
+    const tailWave = Math.sin(tSec * 4.2) * 14;
+    const grad = ctx.createLinearGradient(-150, -30, 140, 40);
+    grad.addColorStop(0, "rgba(62, 168, 232, 0.25)");
+    grad.addColorStop(0.55, "rgba(110, 201, 232, 0.65)");
+    grad.addColorStop(1, "rgba(232, 197, 107, 0.85)");
+    ctx.fillStyle = grad; ctx.strokeStyle = "#8ce0ff"; ctx.lineWidth = 2.2;
+    ctx.shadowColor = "#6ec9e8"; ctx.shadowBlur = 22;
+    ctx.beginPath();
+    ctx.moveTo(135, 0);
+    ctx.bezierCurveTo(96, -34, 15, -42, -62, -18);
+    ctx.quadraticCurveTo(-110, -8, -145, tailWave * 0.7);
+    ctx.lineTo(-175, tailWave - 26);
+    ctx.quadraticCurveTo(-155, tailWave, -152, tailWave + 2);
+    ctx.lineTo(-172, tailWave + 28);
+    ctx.quadraticCurveTo(-132, tailWave + 10, -108, 12);
+    ctx.bezierCurveTo(-30, 38, 65, 34, 135, 0);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(46, 16); ctx.bezierCurveTo(22, 42, -8, 56, -24, 52); ctx.bezierCurveTo(-4, 34, 12, 22, 24, 14);
+    ctx.fill(); ctx.stroke();
+    ctx.restore(); clearShadow();
+  }
+
+  function drawRadiolarian(x, y, radius, tSec, color, alpha) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(tSec * 0.5); ctx.globalAlpha = alpha;
+    glowStroke(color, 14, 1.5);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      ctx.beginPath(); ctx.moveTo(Math.cos(a) * radius * 0.35, Math.sin(a) * radius * 0.35);
+      ctx.lineTo(Math.cos(a) * radius, Math.sin(a) * radius); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(0, 0, radius * 0.58, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, radius * 0.28, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore(); clearShadow();
+  }
+
+  function drawBird(x, y, scale, tSec, color, alpha) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale); ctx.globalAlpha = alpha;
+    const flap = Math.sin(tSec * 9) * 18;
+    glowStroke(color, 14, 2.5);
+    ctx.beginPath();
+    ctx.moveTo(-48, -flap); ctx.quadraticCurveTo(-18, -22 - flap * 0.4, 0, 0);
+    ctx.quadraticCurveTo(18, -22 - flap * 0.4, 48, -flap);
+    ctx.stroke();
+    ctx.restore(); clearShadow();
+  }
+
+  function renderFrame(tSec) {
+    const t = clamp(tSec, 0, TOTAL_DUR);
+    const ch = CHAPTERS.find((c) => t < c.t1) || CHAPTERS[CHAPTERS.length - 1];
+    const p = clamp((t - ch.t0) / Math.max(0.001, ch.t1 - ch.t0), 0, 1);
+    const absBeat = t / SPB;
+    const beatPulse = Math.exp(-(absBeat - Math.floor(absBeat)) * 4.5);
+
+    if (ch.id === "intro") {
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, "#050914"); sky.addColorStop(0.55, "#0d162c"); sky.addColorStop(1, "#181d30");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      ctx.strokeStyle = "rgba(232, 197, 107, 0.16)"; ctx.fillStyle = "rgba(232, 197, 107, 0.45)";
+      ctx.font = `12px ${FONT_MONO}`;
+      const scrollY = (t * 160) % 80;
+      for (let i = -1; i < 11; i++) {
+        const yy = i * 80 - scrollY;
+        const fl = Math.max(0, Math.round(30 - p * 26 + (i - 4) * 1.4));
+        ctx.beginPath(); ctx.moveTo(42, yy); ctx.lineTo(58, yy); ctx.moveTo(W - 58, yy); ctx.lineTo(W - 42, yy); ctx.stroke();
+        ctx.fillText(`${String(fl).padStart(2, "0")}F`, 64, yy + 4);
+      }
+      for (let i = 0; i < 42; i++) {
+        const rx = hash(i * 11.3) * W;
+        const ry = ((hash(i * 23.1) * H - t * (240 + hash(i * 5.7) * 420)) % (H + 120) + (H + 120)) % (H + 120) - 60;
+        ctx.strokeStyle = rx < W * 0.5 ? "rgba(110,201,232,0.18)" : "rgba(255,107,120,0.20)";
+        ctx.lineWidth = rx < W * 0.5 ? 1.2 : 1.8;
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx, ry + 32 + hash(i * 7.1) * 60); ctx.stroke();
+      }
+      ctx.restore();
+      const antEnter = outCubic(p * 1.6);
+      const ax = W * 0.27 + Math.sin(t * 2.4) * 18, ay = lerp(-60, H * 0.44, antEnter) + Math.sin(t * 3.1) * 12;
+      drawAnt(ax, ay, 1.35, Math.sin(t * 2.2) * 0.14, "#e8c56b", antEnter, t);
+      const elEnter = outCubic(clamp((p - 0.12) * 1.5, 0, 1));
+      if (elEnter > 0.05) {
+        drawElephant(W * 0.74, lerp(-120, H * 0.46 + p * 44, elEnter), 1.05 + beatPulse * 0.025, 0.12, "rgba(38,22,34,0.92)", "#ff6b78", elEnter);
+      }
+      ctx.save(); ctx.globalAlpha = outCubic(p * 3) * (1 - smoothstep(0.85, 1.0, p)); ctx.textAlign = "center";
+      ctx.fillStyle = "#e8c56b"; ctx.font = `600 14px ${FONT_MONO}`;
+      ctx.fillText("SQUARE-CUBE LAW · 尺度的残酷魔法", W / 2, H * 0.21);
+      ctx.fillStyle = "#f4efe6"; ctx.font = `800 50px ${FONT_SANS}`;
+      ctx.fillText("为什么蚂蚁摔不死，大象却会碎？", W / 2, H * 0.30);
+      ctx.restore();
+    } else if (ch.id === "wind") {
+      const bg = ctx.createLinearGradient(0, 0, W, 0);
+      bg.addColorStop(0, "#061522"); bg.addColorStop(0.49, "#091826"); bg.addColorStop(0.51, "#1e0c16"); bg.addColorStop(1, "#14070e");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "rgba(244,239,230,0.18)"; ctx.beginPath(); ctx.moveTo(W / 2, 46); ctx.lineTo(W / 2, H - 108); ctx.stroke();
+      const ax = W * 0.25, ay = H * 0.45 + Math.sin(t * 3.8) * 9;
+      for (let i = -5; i <= 5; i++) {
+        const bx = ax + i * 38;
+        ctx.strokeStyle = `rgba(110,201,232,${(0.18 + (1 - Math.abs(i) / 6) * 0.28).toFixed(2)})`;
+        ctx.lineWidth = 1.6; ctx.beginPath();
+        for (let y = H - 90; y >= 50; y -= 14) {
+          const dist = Math.hypot(bx - ax, y - ay);
+          const px = bx + Math.exp(-(dist * dist) / 4800) * (bx >= ax ? 44 : -44) + Math.sin(y * 0.03 + t * 8 + i) * 3;
+          if (y === H - 90) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+        }
+        ctx.stroke();
+      }
+      drawAnt(ax, ay, 1.55, Math.sin(t * 2.8) * 0.09, "#6ec9e8", 1, t);
+      const vl = 64 * outCubic(p * 2.2);
+      glowStroke("#6ec9e8", 10, 3); ctx.beginPath(); ctx.moveTo(ax, ay - 30); ctx.lineTo(ax, ay - 30 - vl); ctx.stroke();
+      glowStroke("#e8c56b", 10, 3); ctx.beginPath(); ctx.moveTo(ax, ay + 30); ctx.lineTo(ax, ay + 30 + vl); ctx.stroke();
+      clearShadow();
+      ctx.textAlign = "center"; ctx.fillStyle = "#6ec9e8"; ctx.font = `700 42px ${FONT_MONO}`; ctx.fillText("6.4 km/h", ax, 118);
+      ctx.fillStyle = "rgba(244,239,230,0.72)"; ctx.font = `500 18px ${FONT_SANS}`; ctx.fillText("空气阻力 ≈ 重力 · 轻盈悬停", ax, 150);
+
+      const ex = W * 0.75, ey = H * 0.44 + Math.sin(t * 26) * 3;
+      for (let s = 0; s < 5; s++) {
+        const off = (t * 220 + s * 44) % 220;
+        glowStroke(`rgba(255,107,120,${clamp((1 - off / 220) * 0.5, 0, 1).toFixed(2)})`, 14, 2.4);
+        ctx.beginPath(); ctx.arc(ex, ey + 28 + off * 0.35, 92 + off * 0.8, Math.PI * 0.12, Math.PI * 0.88); ctx.stroke();
+      }
+      clearShadow();
+      drawElephant(ex, ey, 1.05 + beatPulse * 0.03, 0.04, "rgba(42,16,28,0.92)", "#ff6b78", 1);
+      const gl = 115 * outCubic(p * 2.0);
+      glowStroke("#ff6b78", 16, 5); ctx.beginPath(); ctx.moveTo(ex, ey + 66); ctx.lineTo(ex, ey + 66 + gl); ctx.stroke();
+      clearShadow();
+      ctx.fillStyle = "#ff6b78"; ctx.font = `800 44px ${FONT_MONO}`; ctx.fillText("×1,000,000", ex, 118);
+      ctx.fillStyle = "rgba(244,239,230,0.78)"; ctx.font = `500 18px ${FONT_SANS}`; ctx.fillText("重力压倒空气阻力 · 冲击能量暴涨百万倍", ex, 150);
+    } else if (ch.id === "cube") {
+      const bg = ctx.createRadialGradient(W / 2, H * 0.45, 30, W / 2, H / 2, W * 0.72);
+      bg.addColorStop(0, `rgba(240,140,85,${(0.12 + beatPulse * 0.05).toFixed(2)})`); bg.addColorStop(0.62, "#0b101d"); bg.addColorStop(1, "#060911");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      const angY = t * 0.65, angX = 0.46 + Math.sin(t * 0.5) * 0.14;
+      const cosY = Math.cos(angY), sinY = Math.sin(angY), cosX = Math.cos(angX), sinX = Math.sin(angX);
+      const growth = inOutCubic(clamp(p * 1.15, 0, 1)), curL = 1 + 9 * growth, hs = lerp(52, 168, growth) * (1 + beatPulse * 0.025);
+      const proj = (x, y, z) => {
+        const rx = x * cosY - z * sinY, rz = x * sinY + z * cosY;
+        const ry = y * cosX - rz * sinX, rz2 = y * sinX + rz * cosX;
+        const s = 720 / (980 + rz2);
+        return { x: W / 2 + rx * s, y: H * 0.46 + ry * s, z: rz2, s };
+      };
+      const gn = Math.max(1, Math.min(5, Math.round(1 + growth * 4)));
+      const pts = [];
+      for (let ix = 0; ix < gn; ix++) for (let iy = 0; iy < gn; iy++) for (let iz = 0; iz < gn; iz++) {
+        const f = (k) => gn === 1 ? 0 : (k / (gn - 1) - 0.5) * 1.72;
+        pts.push(proj(f(ix) * hs, f(iy) * hs, f(iz) * hs));
+      }
+      pts.sort((a, b) => b.z - a.z);
+      for (const pt of pts) {
+        ctx.fillStyle = `rgba(240,140,85,${clamp(0.28 + pt.s * 0.55, 0.2, 0.92).toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, Math.max(2.2, (5.5 - gn * 0.45) * pt.s), 0, Math.PI * 2); ctx.fill();
+      }
+      const corners = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(([x,y,z]) => proj(x*hs, y*hs, z*hs));
+      glowStroke("#6ec9e8", 14, 2.4);
+      for (const [i, j] of [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]) {
+        ctx.beginPath(); ctx.moveTo(corners[i].x, corners[i].y); ctx.lineTo(corners[j].x, corners[j].y); ctx.stroke();
+      }
+      clearShadow();
+      ctx.textAlign = "left";
+      ctx.fillStyle = "rgba(244,239,230,0.7)"; ctx.font = `600 15px ${FONT_MONO}`; ctx.fillText("EDGE LENGTH · 边长", 74, 215);
+      ctx.fillStyle = "#f4efe6"; ctx.font = `800 44px ${FONT_MONO}`; ctx.fillText(`L = ${curL.toFixed(1)}×`, 74, 265);
+      ctx.fillStyle = "#6ec9e8"; ctx.font = `600 15px ${FONT_MONO}`; ctx.fillText("SURFACE AREA · 迎风面积", 74, 340);
+      ctx.font = `800 46px ${FONT_MONO}`; ctx.fillText(`L² = ${Math.round(curL * curL)}×`, 74, 392);
+      ctx.textAlign = "right"; ctx.fillStyle = "#f08c55"; ctx.font = `600 15px ${FONT_MONO}`; ctx.fillText("VOLUME & MASS · 体重负荷", W - 74, 290);
+      ctx.font = `800 56px ${FONT_MONO}`; ctx.fillText(`L³ = ${Math.round(curL * curL * curL)}×`, W - 74, 355);
+    } else if (ch.id === "curve") {
+      const bg = ctx.createRadialGradient(W / 2, H * 0.45, 20, W / 2, H / 2, W * 0.8);
+      bg.addColorStop(0, "rgba(255,107,120,0.12)"); bg.addColorStop(0.62, "#0c0f1e"); bg.addColorStop(1, "#060811");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      const ox = 110, oy = H - 155, gxW = W - 220, gxH = 380;
+      ctx.strokeStyle = "rgba(244,239,230,0.22)"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + gxW, oy); ctx.moveTo(ox, oy); ctx.lineTo(ox, oy - gxH); ctx.stroke();
+      const maxStep = Math.floor(120 * outCubic(clamp(p * 1.35, 0, 1)));
+      glowStroke("#ffd166", 18, 4.2); ctx.beginPath();
+      for (let i = 0; i <= maxStep; i++) {
+        const u = i / 120, px = ox + u * gxW, py = oy - clamp(0.24 / (0.22 + u * 4.5), 0, 1) * (gxH - 20);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      glowStroke("#ff6b78", 18, 4.2); ctx.beginPath();
+      for (let i = 0; i <= maxStep; i++) {
+        const u = i / 120, px = ox + u * gxW, py = oy - Math.pow(u, 1.15) * (gxH - 25);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke(); clearShadow();
+      drawAnt(ox + 115, oy - 280 + Math.sin(t * 4) * 6, 1.15, -0.1, "#ffd166", 0.95, t);
+      ctx.fillStyle = "#ffd166"; ctx.font = `700 22px ${FONT_MONO}`; ctx.textAlign = "left"; ctx.fillText("空气阻力 / 体重  ∝  1 / L", ox + 210, oy - 315);
+      ctx.fillStyle = "#ff6b78"; ctx.textAlign = "right"; ctx.fillText("骨骼压强与冲击  ∝  L", ox + gxW - 10, oy - 335);
+      ctx.fillStyle = "#f4efe6"; ctx.textAlign = "center"; ctx.font = `800 38px ${FONT_SANS}`; ctx.fillText("体表比 S / V 决定生与死", W / 2, 92);
+    } else if (ch.id === "mallet") {
+      const bg = ctx.createRadialGradient(W / 2, H * 0.42, 10, W / 2, H * 0.45, W * 0.72);
+      bg.addColorStop(0, "rgba(176,146,255,0.13)"); bg.addColorStop(0.65, "#0d0a1a"); bg.addColorStop(1, "#06050d");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 64; i++) {
+        const sx = (hash(i * 19.1) * W + t * (6 + (i % 4) * 4)) % W;
+        const sy = ((hash(i * 37.3) * H - t * (10 + (i % 5) * 4)) % H + H) % H;
+        ctx.fillStyle = i % 3 === 0 ? "rgba(232,197,107,0.42)" : "rgba(201,179,255,0.38)";
+        ctx.beginPath(); ctx.arc(sx, sy, 1.4 + (i % 3) * 0.9, 0, Math.PI * 2); ctx.fill();
+      }
+      const cx = W / 2, cy = H * 0.31;
+      for (let r = 0; r < 3; r++) {
+        glowStroke(`rgba(232,197,107,${(0.34 - r * 0.09).toFixed(2)})`, 16, 1.4);
+        ctx.beginPath(); ctx.arc(cx, cy, 36 + r * 30 + Math.sin(t * 2.4 + r) * 6, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.35 + Math.sin(t * 1.6) * 0.08);
+      glowStroke("#e8c56b", 18, 2.4);
+      ctx.beginPath(); ctx.roundRect(-24, -13, 48, 26, 7); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 13); ctx.lineTo(0, 44); ctx.stroke();
+      ctx.restore(); clearShadow();
+      const dissolve = smoothstep(0.32, 0.95, p);
+      for (let i = 0; i < 48; i++) {
+        const bx = cx + ((i % 4) - 1.5) * 14 * (1 + p * 0.6) + (hash(i * 13.7) - 0.5) * 260 * dissolve;
+        const by = cy + 95 + (Math.floor(i / 4) - 6) * 7 - hash(i * 29.3) * 140 * dissolve;
+        ctx.fillStyle = `rgba(201,179,255,${clamp(0.65 - dissolve * 0.45, 0.08, 0.7).toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(bx, by, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.save(); ctx.textAlign = "center"; ctx.globalAlpha = outCubic(p * 2.2);
+      ctx.fillStyle = "#f4efe6"; ctx.font = `600 36px ${FONT_SERIF}`;
+      ctx.fillText("「把生物等比例放大 100 倍，", W / 2, H * 0.63);
+      ctx.fillText("它无法呼吸，也无法站立。」", W / 2, H * 0.71);
+      ctx.globalAlpha = smoothstep(0.35, 0.7, p); ctx.fillStyle = "#c9b3ff"; ctx.font = `400 18px ${FONT_SANS}`;
+      ctx.fillText("—— J. B. S. Haldane《论恰当的体型》", W / 2, H * 0.78);
+      ctx.restore();
+    } else if (ch.id === "march") {
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, "#0b1426"); bg.addColorStop(0.5, "#081c30"); bg.addColorStop(1, "#06101e");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 36; i++) {
+        const bx = W * 0.35 + hash(i * 17.3) * (W * 0.65);
+        const by = ((hash(i * 41.1) * H - t * (90 + (i % 5) * 35)) % H + H) % H;
+        ctx.strokeStyle = "rgba(140,224,255,0.28)"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(bx, by, 2 + (i % 4) * 2.2, 0, Math.PI * 2); ctx.stroke();
+      }
+      const thick = lerp(22, 62, outCubic(p * 1.4)), px = W * 0.22, py = H * 0.45;
+      glowStroke("#e8c56b", 18, 2.5); ctx.fillStyle = "rgba(232,197,107,0.14)";
+      ctx.beginPath(); ctx.roundRect(px - thick / 2, py - 125, thick, 250, 14); ctx.fill(); ctx.stroke();
+      clearShadow();
+      ctx.textAlign = "center"; ctx.fillStyle = "#e8c56b"; ctx.font = `700 22px ${FONT_SANS}`; ctx.fillText("陆地巨兽 · 柱状厚骨", px, py + 162);
+      drawBlueWhale(lerp(W * 0.46, W * 0.72, outCubic(p)), lerp(H * 0.56, H * 0.40, outCubic(p)), 1.32, -0.16, t, 1);
+      ctx.fillStyle = "#8ce0ff"; ctx.font = `700 24px ${FONT_SANS}`; ctx.fillText("蓝鲸入海 · 浮力解放体型上限", W * 0.68, H * 0.74);
+    } else if (ch.id === "ribbon") {
+      const bg = ctx.createRadialGradient(W / 2, H * 0.46, 30, W / 2, H / 2, W * 0.85);
+      bg.addColorStop(0, `rgba(255,209,102,${(0.14 + beatPulse * 0.06).toFixed(2)})`); bg.addColorStop(0.58, "#0e1326"); bg.addColorStop(1, "#060812");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      for (let r = 0; r < 4; r++) {
+        ctx.strokeStyle = `rgba(255,209,102,${(0.14 - r * 0.025).toFixed(3)})`; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(W / 2, H * 0.48, 110 + r * 120 + (1 - beatPulse) * 48, 0, Math.PI * 2); ctx.stroke();
+      }
+      const ry = H * 0.56, pan = lerp(0, -140, inOutCubic(p));
+      glowStroke("rgba(255,209,102,0.55)", 12, 2); ctx.beginPath(); ctx.moveTo(60, ry); ctx.lineTo(W - 60, ry); ctx.stroke(); clearShadow();
+      for (const m of [{x:150,l:"10⁻⁴ m",n:"放射虫"},{x:380,l:"10⁻² m",n:"蚂蚁"},{x:630,l:"10⁰ m",n:"飞鸟"},{x:890,l:"10¹ m",n:"大象"},{x:1170,l:"10² m",n:"蓝鲸"}]) {
+        const mx = m.x + pan * 0.45;
+        ctx.strokeStyle = "rgba(255,209,102,0.55)"; ctx.beginPath(); ctx.moveTo(mx, ry - 8); ctx.lineTo(mx, ry + 8); ctx.stroke();
+        ctx.fillStyle = "#ffd166"; ctx.font = `700 15px ${FONT_MONO}`; ctx.textAlign = "center"; ctx.fillText(m.l, mx, ry + 30);
+        ctx.fillStyle = "rgba(244,239,230,0.75)"; ctx.font = `500 15px ${FONT_SANS}`; ctx.fillText(m.n, mx, ry + 54);
+      }
+      drawRadiolarian(150 + pan * 0.45, ry - 82, 34 + beatPulse * 4, t, "#c9b3ff", 0.95);
+      drawAnt(380 + pan * 0.45, ry - 82 + Math.sin(t * 4) * 5, 1.05, -0.08, "#6ec9e8", 0.95, t);
+      drawBird(630 + pan * 0.45, ry - 96 + Math.sin(t * 5) * 8, 1.05, t, "#f4efe6", 0.95);
+      drawElephant(890 + pan * 0.45, ry - 84, 0.62, 0, "rgba(42,24,34,0.88)", "#f08c55", 0.95);
+      drawBlueWhale(1160 + pan * 0.45, ry - 92, 0.88 + beatPulse * 0.04, -0.08, t, 0.98);
+      ctx.textAlign = "center"; ctx.fillStyle = "#ffd166"; ctx.font = `700 14px ${FONT_MONO}`; ctx.fillText("F MINOR (+1 SEMITONE) · SCALE SHAPES ALL LIFE", W / 2, 84);
+      ctx.fillStyle = "#f4efe6"; ctx.font = `800 50px ${FONT_SANS}`; ctx.fillText("体型不是缩放，而是彻底重构", W / 2, 146);
+    } else {
+      const bg = ctx.createRadialGradient(W / 2, H * 0.52, 20, W / 2, H / 2, W * 0.72);
+      bg.addColorStop(0, "rgba(232,197,107,0.14)"); bg.addColorStop(0.6, "#0c111f"); bg.addColorStop(1, "#060811");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      const lx = W / 2, ly = H * 0.56;
+      for (let k = 0; k < 4; k++) {
+        const pr = clamp(p * 1.4 - k * 0.16, 0, 1);
+        if (pr > 0) {
+          ctx.strokeStyle = `rgba(232,197,107,${((1 - pr) * 0.42).toFixed(3)})`; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(lx, ly + 4, 30 + pr * 340, (30 + pr * 340) * 0.34, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+      const lb = Math.sin(clamp(p * 3, 0, 1) * Math.PI) * 5;
+      ctx.save(); ctx.translate(lx, ly + lb);
+      ctx.fillStyle = "rgba(232,197,107,0.34)"; glowStroke("#e8c56b", 16, 2);
+      ctx.beginPath(); ctx.moveTo(-155, 8); ctx.quadraticCurveTo(0, -42, 155, 4); ctx.quadraticCurveTo(0, 44, -155, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore(); clearShadow();
+      drawAnt(lx, lerp(ly - 130, ly - 18 + lb, outCubic(clamp(p * 2.2, 0, 1))), 1.15, 0, "#f4efe6", 1, t);
+      ctx.save(); ctx.globalAlpha = outCubic(clamp((p - 0.12) * 2.0, 0, 1)); ctx.textAlign = "center";
+      ctx.fillStyle = "#f4efe6"; ctx.font = `700 44px ${FONT_SERIF}`; ctx.fillText("尺度不同，世界便截然不同", W / 2, H * 0.25);
+      ctx.restore();
+    }
+
+    // Subtle film subtitle gradient & hairline progress bar
+    const vig = ctx.createLinearGradient(0, H - 126, 0, H);
+    vig.addColorStop(0, "rgba(6,9,17,0)"); vig.addColorStop(1, "rgba(6,9,17,0.86)");
+    ctx.fillStyle = vig; ctx.fillRect(0, H - 126, W, 126);
+    ctx.save(); ctx.textAlign = "center"; ctx.font = `500 22px ${FONT_SANS}`; ctx.fillStyle = "#fbf7ef";
+    ctx.shadowColor = "rgba(0,0,0,0.92)"; ctx.shadowBlur = 12;
+    ctx.fillText(ch.narr, W / 2, H - 38); ctx.restore(); clearShadow();
+    ctx.fillStyle = "rgba(244,239,230,0.14)"; ctx.fillRect(0, H - 3, W, 3);
+    ctx.fillStyle = ch.accent; ctx.fillRect(0, H - 3, W * clamp(t / TOTAL_DUR, 0, 1), 3);
+  }
+
+  // Standard native browser requestAnimationFrame loop!
+  // Plays smoothly when double-clicked in Chrome/Edge, AND advances frame-exact when captured by tools/capture.mjs.
+  let startMs = null;
+  function loop(nowMs) {
+    if (startMs === null) startMs = nowMs;
+    const elapsedSec = ((nowMs - startMs) / 1000) % TOTAL_DUR;
+    renderFrame(window.__BBS_CAPTURE_MODE__ ? (nowMs - startMs) / 1000 : elapsedSec);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

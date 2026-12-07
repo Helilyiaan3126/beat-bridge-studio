@@ -1,0 +1,122 @@
+[
+  {
+    "id": "a5_01_1947",
+    "emotion": "explaining",
+    "sprite": "explaining",
+    "beat": "1947_harvard_mark2",
+    "text": "最后一幕，回到 1947 年 9 月 9 日的哈佛机房。",
+    "pause_after": 2.05
+  },
+  {
+    "id": "a5_02_moth",
+    "emotion": "startled",
+    "sprite": "surprised",
+    "beat": "relay70_toasted_moth",
+    "text": "巨型电脑突然罢工，工程师在继电器里夹出一只烤焦飞蛾！",
+    "pause_after": 2.35
+  },
+  {
+    "id": "a5_03_logbook",
+    "emotion": "normal",
+    "sprite": "explaining",
+    "beat": "tape_moth_into_logbook",
+    "text": "大家用胶带把它贴进日志：“发现第一例真正的虫子。”",
+    "pause_after": 2.45
+  },
+  {
+    "id": "a5_04_qa",
+    "emotion": "normal",
+    "sprite": "neutral",
+    "beat": "fifty_years_manual_qa",
+    "text": "之后五十年靠人海捉虫：写半年，几十人拿纸单点一个月。",
+    "pause_after": 2.35
+  },
+  {
+    "id": "a5_05_cdrom",
+    "emotion": "squint",
+    "sprite": "wink_deadpan",
+    "beat": "gold_master_cdrom_despair",
+    "text": "压成几十万张光盘发往全国，出厂才发现 Bug 直接绝望！",
+    "pause_after": 2.60
+  },
+  {
+    "id": "a5_06_ci",
+    "emotion": "excited",
+    "sprite": "cheerful_point",
+    "beat": "2000s_ci_robot_examiner",
+    "text": "后来行业憋出绝招：写代码查代码，装上自动红绿灯考官！",
+    "pause_after": 2.40
+  },
+  {
+    "id": "a5_07_redlight",
+    "emotion": "explaining",
+    "sprite": "explaining",
+    "beat": "regression_red_gate_lock",
+    "text": "交代码自动跑几百道考题，碰塌老功能，立刻亮红灯锁门！",
+    "pause_after": 2.45
+  },
+  {
+    "id": "a5_08_oldlaw",
+    "emotion": "normal",
+    "sprite": "neutral",
+    "beat": "fifty_year_old_economics",
+    "text": "过去五十年有条铁律：写代码最贵，一赶工期先砍测试。",
+    "pause_after": 2.25
+  },
+  {
+    "id": "a5_09_flip",
+    "emotion": "startled",
+    "sprite": "surprised",
+    "beat": "2026_economics_inversion",
+    "text": "到了 2026 年，这条半个世纪的经济学公式彻底翻天了！",
+    "pause_after": 2.40
+  },
+  {
+    "id": "a5_10_free",
+    "emotion": "explaining",
+    "sprite": "explaining",
+    "beat": "ai_thousand_lines_free",
+    "text": "强 AI 几十秒吐出一千行代码，“写代码”几乎免费了——",
+    "pause_after": 2.35
+  },
+  {
+    "id": "a5_11_halluc",
+    "emotion": "squint",
+    "sprite": "wink_deadpan",
+    "beat": "east_wall_breaks_west_wall",
+    "text": "可它特爱一本正经胡说八道，修好东墙顺手把西墙撞塌！",
+    "pause_after": 2.65
+  },
+  {
+    "id": "a5_12_scale",
+    "emotion": "excited",
+    "sprite": "cheerful_point",
+    "beat": "giant_scale_ruler_heaviest",
+    "text": "天平瞬间倒转：代码砖轻如羽毛，那把验收尺子才最贵！",
+    "pause_after": 2.75
+  },
+  {
+    "id": "a5_13_loop",
+    "emotion": "excited",
+    "sprite": "cheerful_point",
+    "beat": "ai_red_to_green_gibberlink",
+    "text": "人类先立好红绿灯，让 AI 自己撞红改到全绿再交卷：[gibberlink:0.65]",
+    "pause_after": 2.50
+  },
+  {
+    "id": "a5_14_taste",
+    "emotion": "normal",
+    "sprite": "explaining",
+    "beat": "human_director_taste_check",
+    "text": "机械对错交给机器死守，你只需要把关最后的审美和手感。",
+    "pause_after": 2.25
+  },
+  {
+    "id": "a5_15_toolbox",
+    "emotion": "excited",
+    "sprite": "wave_hello",
+    "beat": "toolbox_slot5_full",
+    "text": "胶带飞蛾与红绿灯标尺，最后一件法器，五格满载入箱！",
+    "pause_after": 2.70
+  }
+]

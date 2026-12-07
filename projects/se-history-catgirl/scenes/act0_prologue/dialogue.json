@@ -1,0 +1,82 @@
+[
+  {
+    "id": "p01_1947",
+    "emotion": "explaining",
+    "sprite": "explaining",
+    "beat": "1947_moth_log",
+    "text": "1947 年，一间机房里，人们贴起了一只烤焦的小飞蛾。",
+    "pause_after": 1.95
+  },
+  {
+    "id": "p02_2026",
+    "emotion": "excited",
+    "sprite": "cheerful_point",
+    "beat": "time_door_2026_desk",
+    "text": "快进八十年到今天，安静书桌后却亮起五个 AI 分身！",
+    "pause_after": 2.25
+  },
+  {
+    "id": "p03_chatter",
+    "emotion": "excited",
+    "sprite": "explaining",
+    "beat": "five_ai_gibberlink",
+    "text": "你端着咖啡定方向，十只发光的手同时狂敲代码：[gibberlink:0.62]",
+    "pause_after": 2.15
+  },
+  {
+    "id": "p04_myth",
+    "emotion": "normal",
+    "sprite": "neutral",
+    "beat": "vibe_coding_myth",
+    "text": "很多人以为，今天的“氛围编程”是凭空变出来的魔法。",
+    "pause_after": 1.90
+  },
+  {
+    "id": "p05_boomerang",
+    "emotion": "explaining",
+    "sprite": "explaining",
+    "beat": "fifty_year_boomerang",
+    "text": "其实翻开五十年的老账本，你会撞见一个神奇回旋镖——",
+    "pause_after": 2.15
+  },
+  {
+    "id": "p06_pain",
+    "emotion": "squint",
+    "sprite": "wink_deadpan",
+    "beat": "five_scars_armor",
+    "text": "过去半个世纪，老程序员每踩一次大坑，就造件保命法器。",
+    "pause_after": 2.45
+  },
+  {
+    "id": "p07_giants",
+    "emotion": "normal",
+    "sprite": "neutral",
+    "beat": "giant_factory_gear",
+    "text": "这五件重型护具，当年原本是给几百人大厂准备的。",
+    "pause_after": 2.05
+  },
+  {
+    "id": "p08_twist",
+    "emotion": "excited",
+    "sprite": "cheerful_point",
+    "beat": "one_person_army_fit",
+    "text": "万万没想到，今天全扣在了“一人带 AI 军团”身上！",
+    "pause_after": 2.50
+  },
+  {
+    "id": "p09_toolbox",
+    "emotion": "explaining",
+    "sprite": "explaining",
+    "beat": "empty_toolbox_reveal",
+    "text": "接下来每讲完一幕，法器就会缩进这只五格透明工具箱。",
+    "pause_after": 2.25
+  },
+  {
+    "id": "p10_launch",
+    "emotion": "excited",
+    "sprite": "wave_hello",
+    "beat": "title_card_launch",
+    "text": "坐稳啦！我是 Hajimi，带你开启《五十年造墙史》！",
+    "pause_after": 2.65
+  }
+]

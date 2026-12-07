@@ -1,0 +1,122 @@
+[
+  {
+    "id": "l01_hook",
+    "emotion": "explaining",
+    "sprite": "explaining",
+    "beat": "act_open",
+    "text": "今天讲个计算机史上最离谱的真事——",
+    "pause_after": 1.65
+  },
+  {
+    "id": "l02_hook2",
+    "emotion": "startled",
+    "sprite": "explaining",
+    "beat": "act_open_punch",
+    "text": "有人删了十一行小代码，半个互联网当场瘫痪。",
+    "pause_after": 2.35
+  },
+  {
+    "id": "l03_lego",
+    "emotion": "normal",
+    "sprite": "neutral",
+    "beat": "lego_supermarket",
+    "text": "现在做网站，早就不自己从零造砖了。",
+    "pause_after": 1.75
+  },
+  {
+    "id": "l04_lego2",
+    "emotion": "normal",
+    "sprite": "neutral",
+    "beat": "lego_tower_build",
+    "text": "大家像逛免费乐高超市一样，借别人写好的零件拼大楼。",
+    "pause_after": 2.35
+  },
+  {
+    "id": "l05_chain1",
+    "emotion": "normal",
+    "sprite": "explaining",
+    "beat": "abc_chain_top",
+    "text": "你借了 A 零件，A 背后又偷偷借了 B，B 下面还垫着 C。",
+    "pause_after": 2.55
+  },
+  {
+    "id": "l06_chain2",
+    "emotion": "normal",
+    "sprite": "explaining",
+    "beat": "abc_chain_deep",
+    "text": "几百层叠下来，谁也不清楚地基里藏着谁。",
+    "pause_after": 2.30
+  },
+  {
+    "id": "l07_latest",
+    "emotion": "squint",
+    "sprite": "wink_deadpan",
+    "beat": "fuzzy_latest_gag",
+    "text": "更离谱的是，清单只写“自动拿最新版”，压根不留备份。",
+    "pause_after": 2.75
+  },
+  {
+    "id": "l08_ragequit",
+    "emotion": "startled",
+    "sprite": "surprised",
+    "beat": "author_delete",
+    "text": "2016 年，一位程序员跟平台闹翻，一气之下删光了所有零件。",
+    "pause_after": 2.40
+  },
+  {
+    "id": "l09_leftpad",
+    "emotion": "normal",
+    "sprite": "explaining",
+    "beat": "grey_brick_zoom",
+    "text": "其中有块叫 left-pad 的小灰砖，全文只有十一行——",
+    "pause_after": 1.95
+  },
+  {
+    "id": "l10_leftpad_joke",
+    "emotion": "squint",
+    "sprite": "wink_deadpan",
+    "beat": "grey_brick_spaces",
+    "text": "功能简单到好笑，就是帮文字左边补几个空格。",
+    "pause_after": 2.35
+  },
+  {
+    "id": "l11_collapse",
+    "emotion": "startled",
+    "sprite": "surprised",
+    "beat": "skyscraper_collapse",
+    "text": "可无数大项目底层都垫着它！它一消失，全世界网站三秒全线塌房！",
+    "pause_after": 3.20
+  },
+  {
+    "id": "l12_lockfile",
+    "emotion": "excited",
+    "sprite": "cheerful_point",
+    "beat": "steel_blueprint_lock",
+    "text": "吃过这次大亏，行业立了条铁律叫“锁文件”——",
+    "pause_after": 1.85
+  },
+  {
+    "id": "l13_lockfile2",
+    "emotion": "excited",
+    "sprite": "cheerful_point",
+    "beat": "steel_blueprint_weld",
+    "text": "给大楼拍张验明正身的清单，把每块零件的版本和指纹全焊死。",
+    "pause_after": 2.60
+  },
+  {
+    "id": "l14_ai_watchdog",
+    "emotion": "normal",
+    "sprite": "wink_deadpan",
+    "beat": "ai_watchdog_gibberlink",
+    "text": "今天它还专门盯着 AI 助手，不许偷偷乱塞陌生零件：[gibberlink:0.68]",
+    "pause_after": 2.25
+  },
+  {
+    "id": "l15_toolbox",
+    "emotion": "excited",
+    "sprite": "wave_hello",
+    "beat": "toolbox_collect",
+    "text": "好啦，十一行的灰砖和锁链，稳稳收进我们的保命工具箱！",
+    "pause_after": 2.60
+  }
+]

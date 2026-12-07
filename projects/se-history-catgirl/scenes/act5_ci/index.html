@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第五幕 · 1947 年那只烤焦的飞蛾，如何倒转软件经济学</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;background:#0f1529;overflow:hidden}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #stage{display:block;width:min(100vw,177.7778vh);height:min(56.25vw,100vh);image-rendering:pixelated;background:#0f1529}
+  .pre{position:absolute;left:-9999px;top:-9999px;width:2px;height:2px;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="stage" width="1280" height="720"></canvas></div>
+<div class="pre">
+  <img id="sp_neutral" src="../../assets/sprites/neutral.png" alt="">
+  <img id="sp_blink" src="../../assets/sprites/blink.png" alt="">
+  <img id="sp_explaining" src="../../assets/sprites/explaining.png" alt="">
+  <img id="sp_cheerful_point" src="../../assets/sprites/cheerful_point.png" alt="">
+  <img id="sp_surprised" src="../../assets/sprites/surprised.png" alt="">
+  <img id="sp_wave_hello" src="../../assets/sprites/wave_hello.png" alt="">
+  <img id="sp_wink_deadpan" src="../../assets/sprites/wink_deadpan.png" alt="">
+</div>
+<script>
+/* =======================================================================
+   第五幕《1947 年那只烤焦的飞蛾，如何倒转软件经济学》（Bug / CI · 法器入箱 5 / 5）
+   零依赖 / 零网络请求 / 1280x720 / 320x180 像素缓冲 4× 最近邻硬边绘制
+   色彩：shared/palette.md 方案 A「东京星夜（Tokyo Night Editorial）」
+   文字：主画布 1× 原生绘制，锐利汉字，Gibberlink 窗独立分区防叠字
+   节奏：15 张短卡，全幕 68.7802 秒，严格对齐 cues.json + dialogue.json
+   ======================================================================= */
+(() => {
+'use strict';
+
+/* ---------- 舞台与缓冲 ---------- */
+const W = 1280, H = 720, PW = 320, PH = 180, PS = 4;
+const cv = document.getElementById('stage');
+const ctx = cv.getContext('2d');
+const buf = document.createElement('canvas');
+buf.width = PW; buf.height = PH;
+const g = buf.getContext('2d');
+g.imageSmoothingEnabled = false;
+
+/* ---------- 字幕/时间真源（由 cues.json + dialogue.json 精确内联） ---------- */
+const CUES = {"dur":68.7802,"lines":[{"id":"a5_01_1947","sprite":"explaining","start":0,"end":1.7226,"hold":3.7726,"chars":[["最",0,0.0856],["后",0.0736,0.1659],["一",0.1539,0.2345],["幕",0.2225,0.3139],["，",0.3139,0.3139],["回",0.4539,0.5473],["到",0.5353,0.6304],["1947",0.6304,0.7582],["年",0.7462,0.8333],["9",0.8333,0.8972],["月",0.8852,0.9703],["9",0.9703,1.0342],["日",1.0222,1.1097],["的",1.0977,1.1556],["哈",1.1436,1.2358],["佛",1.2238,1.3212],["机",1.3093,1.4012],["房",1.3892,1.4826],["。",1.4826,1.4826]]},{"id":"a5_02_moth","sprite":"surprised","start":3.7726,"end":5.7976,"hold":8.1476,"chars":[["巨",3.7726,3.8564],["型",3.8461,3.9241],["电",3.9137,3.9964],["脑",3.9861,4.0593],["突",4.0489,4.127],["然",4.1166,4.1946],["罢",4.1842,4.2572],["工",4.2469,4.323],["，",4.323,4.323],["工",4.463,4.5443],["程",4.534,4.617],["师",4.6066,4.6889],["在",4.6786,4.7541],["继",4.7438,4.828],["电",4.8176,4.8902],["器",4.8799,4.9573],["里",4.947,5.029],["夹",5.0186,5.105],["出",5.0947,5.1677],["一",5.1574,5.2363],["只",5.2259,5.3],["烤",5.2896,5.3635],["焦",5.3531,5.4274],["飞",5.4171,5.4925],["蛾",5.4822,5.5576],["！",5.5576,5.5576]]},{"id":"a5_03_logbook","sprite":"explaining","start":8.1476,"end":10.1149,"hold":12.5649,"chars":[["大",8.1476,8.2306],["家",8.2186,8.312],["用",8.3,8.3866],["胶",8.3746,8.4653],["带",8.4533,8.5451],["把",8.5332,8.6224],["它",8.6104,8.702],["贴",8.69,8.7747],["进",8.7627,8.8458],["日",8.8338,8.9273],["志",8.9153,9.0034],["：",9.0034,9.0034],["“",9.1634,9.1634],["发",9.1634,9.2479],["现",9.2359,9.3295],["第",9.3176,9.4039],["一",9.3919,9.4705],["例",9.4585,9.5512],["真",9.5393,9.6341],["正",9.6221,9.7062],["的",9.6942,9.7514],["虫",9.7394,9.8245],["子",9.8125,9.8749],["。",9.8749,9.8749],["”",10.1149,10.1149]]},{"id":"a5_04_qa","sprite":"neutral","start":12.5649,"end":14.934,"hold":17.284,"chars":[["之",12.5649,12.6525],["后",12.6405,12.7255],["五",12.7135,12.798],["十",12.786,12.8812],["年",12.8692,12.952],["靠",12.94,13.0364],["人",13.0244,13.1171],["海",13.1051,13.1935],["捉",13.1815,13.2654],["虫",13.2534,13.3376],["：",13.3376,13.3376],["写",13.4976,13.5956],["半",13.5836,13.6771],["年",13.6651,13.7521],["，",13.7521,13.7521],["几",13.8921,13.979],["十",13.967,14.0639],["人",14.0519,14.1513],["拿",14.1393,14.2329],["纸",14.221,14.3137],["单",14.3017,14.3968],["点",14.3849,14.4749],["一",14.4629,14.5549],["个",14.5429,14.6281],["月",14.6161,14.694],["。",14.694,14.694]]},{"id":"a5_05_cdrom","sprite":"wink_deadpan","start":17.284,"end":19.5791,"hold":22.1791,"chars":[["压",17.284,17.3835],["成",17.3699,17.4767],["几",17.4631,17.5573],["十",17.5437,17.64],["万",17.6263,17.7233],["张",17.7097,17.8164],["光",17.8028,17.9073],["盘",17.8937,17.989],["发",17.9754,18.0831],["往",18.0694,18.1691],["全",18.1555,18.2487],["国",18.235,18.3307],["，",18.3307,18.3307],["出",18.4707,18.5717],["厂",18.5581,18.6609],["才",18.6473,18.7507],["发",18.7371,18.8429],["现",18.8293,18.934],["Bug",18.934,19.0077],["直",18.994,19.1011],["接",19.0875,19.1825],["绝",19.1689,19.2654],["望",19.2518,19.3391],["！",19.3391,19.3391]]},{"id":"a5_06_ci","sprite":"cheerful_point","start":22.1791,"end":24.3613,"hold":26.7613,"chars":[["后",22.1791,22.2669],["来",22.2562,22.3358],["行",22.3251,22.4138],["业",22.4031,22.4752],["憋",22.4645,22.5512],["出",22.5405,22.6271],["绝",22.6164,22.6912],["招",22.6805,22.7633],["：",22.7633,22.7633],["写",22.9233,22.9988],["代",22.9881,23.0612],["码",23.0505,23.1362],["查",23.1255,23.2113],["代",23.2006,23.2757],["码",23.265,23.3469],["，",23.3469,23.3469],["装",23.4869,23.5661],["上",23.5554,23.6324],["自",23.6217,23.703],["动",23.6923,23.7654],["红",23.7547,23.8298],["绿",23.819,23.9015],["灯",23.8908,23.9761],["考",23.9654,24.0489],["官",24.0382,24.1213],["！",24.1213,24.1213]]},{"id":"a5_07_redlight","sprite":"explaining","start":26.7613,"end":29.1019,"hold":31.5519,"chars":[["交",26.7613,26.8593],["代",26.8473,26.9398],["码",26.9278,27.0218],["自",27.0098,27.108],["动",27.096,27.1811],["跑",27.1691,27.2569],["几",27.2449,27.3438],["百",27.3318,27.4248],["道",27.4128,27.4941],["考",27.4821,27.5757],["题",27.5637,27.6454],["，",27.6454,27.6454],["碰",27.7854,27.8689],["塌",27.8569,27.9424],["老",27.9304,28.0194],["功",28.0074,28.0992],["能",28.0872,28.1767],["，",28.1767,28.1767],["立",28.3167,28.4049],["刻",28.3929,28.4752],["亮",28.4632,28.544],["红",28.532,28.6172],["灯",28.6052,28.7],["锁",28.688,28.7772],["门",28.7652,28.8619],["！",28.8619,28.8619]]},{"id":"a5_08_oldlaw","sprite":"neutral","start":31.5519,"end":33.8355,"hold":36.0855,"chars":[["过",31.5519,31.6405],["去",31.6285,31.7178],["五",31.7059,31.7922],["十",31.7802,31.8745],["年",31.8625,31.958],["有",31.946,32.0346],["条",32.0226,32.1163],["铁",32.1043,32.1893],["律",32.1773,32.2631],["：",32.2631,32.2631],["写",32.4231,32.5141],["代",32.5021,32.589],["码",32.5771,32.6718],["最",32.6598,32.7461],["贵",32.7341,32.8155],["，",32.8155,32.8155],["一",32.9555,33.0375],["赶",33.0255,33.11],["工",33.098,33.1924],["期",33.1804,33.2777],["先",33.2657,33.3647],["砍",33.3527,33.4366],["测",33.4246,33.5169],["试",33.5049,33.5955],["。",33.5955,33.5955]]},{"id":"a5_09_flip","sprite":"surprised","start":36.0855,"end":37.8922,"hold":40.2922,"chars":[["到",36.0855,36.167],["了",36.1566,36.2157],["2026",36.2157,36.3238],["年",36.3134,36.3885],["，",36.3885,36.3885],["这",36.5285,36.6145],["条",36.6041,36.6819],["半",36.6716,36.7466],["个",36.7363,36.8182],["世",36.8079,36.8922],["纪",36.8819,36.9588],["的",36.9484,36.9985],["经",36.9881,37.0727],["济",37.0624,37.1443],["学",37.134,37.2142],["公",37.2038,37.2811],["式",37.2708,37.348],["彻",37.3377,37.418],["底",37.4077,37.4778],["翻",37.4675,37.5483],["天",37.538,37.6117],["了",37.6014,37.6522],["！",37.6522,37.6522]]},{"id":"a5_10_free","sprite":"explaining","start":40.2922,"end":42.1606,"hold":44.5106,"chars":[["强",40.2922,40.3874],["AI",40.3874,40.4513],["几",40.4393,40.5366],["十",40.5246,40.6139],["秒",40.6019,40.6868],["吐",40.6748,40.7621],["出",40.7501,40.8394],["一",40.8274,40.9035],["千",40.8915,40.9863],["行",40.9743,41.0651],["代",41.0531,41.1431],["码",41.1311,41.225],["，",41.225,41.225],["“",41.365,41.365],["写",41.365,41.4549],["代",41.4429,41.5335],["码",41.5215,41.6056],["”",41.6056,41.6056],["几",41.5937,41.681],["乎",41.669,41.7629],["免",41.7509,41.8436],["费",41.8316,41.9145],["了",41.9025,41.9606],["—",41.9606,41.9606],["—",42.0606,42.0606]]},{"id":"a5_11_halluc","sprite":"wink_deadpan","start":44.5106,"end":46.9789,"hold":49.6289,"chars":[["可",44.5106,44.6045],["它",44.5909,44.6918],["特",44.6782,44.7704],["爱",44.7568,44.8614],["一",44.8478,44.936],["本",44.9223,45.0308],["正",45.0172,45.1231],["经",45.1095,45.2045],["胡",45.1909,45.2997],["说",45.2861,45.3917],["八",45.378,45.4848],["道",45.4712,45.5785],["，",45.5785,45.5785],["修",45.7185,45.8292],["好",45.8155,45.9216],["东",45.908,46.0123],["墙",45.9987,46.1066],["顺",46.0929,46.2012],["手",46.1876,46.2901],["把",46.2765,46.3788],["西",46.3652,46.4718],["墙",46.4582,46.5626],["撞",46.549,46.6555],["塌",46.6419,46.7389],["！",46.7389,46.7389]]},{"id":"a5_12_scale","sprite":"cheerful_point","start":49.6289,"end":51.7216,"hold":54.4716,"chars":[["天",49.6289,49.7109],["平",49.7002,49.7829],["瞬",49.7722,49.861],["间",49.8502,49.9313],["倒",49.9206,49.9973],["转",49.9866,50.0616],["：",50.0616,50.0616],["代",50.2216,50.298],["码",50.2873,50.3726],["砖",50.3619,50.4476],["轻",50.4369,50.5191],["如",50.5084,50.5886],["羽",50.5779,50.6477],["毛",50.637,50.7226],["，",50.7226,50.7226],["那",50.8626,50.9391],["把",50.9284,51.0122],["验",51.0015,51.0733],["收",51.0626,51.149],["尺",51.1383,51.2175],["子",51.2068,51.2637],["才",51.253,51.3406],["最",51.3299,51.4093],["贵",51.3986,51.4816],["！",51.4816,51.4816]]},{"id":"a5_13_loop","sprite":"cheerful_point","start":54.4716,"end":57.0256,"hold":59.5256,"chars":[["人",54.4716,54.5544],["类",54.5437,54.6289],["先",54.6182,54.7009],["立",54.6902,54.7688],["好",54.7581,54.8476],["红",54.8369,54.9217],["绿",54.911,54.9948],["灯",54.9841,55.0631],["，",55.0631,55.0631],["让",55.2031,55.2843],["AI",55.2843,55.3406],["自",55.3299,55.4176],["己",55.4069,55.4815],["撞",55.4708,55.5529],["红",55.5422,55.6223],["改",55.6116,55.6872],["到",55.6765,55.7622],["全",55.7515,55.8327],["绿",55.822,55.9053],["再",55.8946,55.971],["交",55.9603,56.0444],["卷",56.0337,56.1095],["：",56.1095,56.1095],["⟪♪⟫",56.3195,56.9656]]},{"id":"a5_14_taste","sprite":"explaining","start":59.5256,"end":61.7356,"hold":63.9856,"chars":[["机",59.5256,59.6212],["械",59.6092,59.7074],["对",59.6954,59.7791],["错",59.7671,59.8524],["交",59.8404,59.9251],["给",59.9131,60.0011],["机",59.9891,60.0737],["器",60.0617,60.1458],["死",60.1338,60.2317],["守",60.2197,60.3064],["，",60.3064,60.3064],["你",60.4464,60.5279],["只",60.5159,60.6062],["需",60.5942,60.6889],["要",60.6769,60.755],["把",60.743,60.8257],["关",60.8137,60.902],["最",60.89,60.977],["后",60.965,61.0542],["的",61.0422,61.1037],["审",61.0917,61.1882],["美",61.1762,61.2604],["和",61.2484,61.3361],["手",61.3241,61.4145],["感",61.4025,61.4956],["。",61.4956,61.4956]]},{"id":"a5_15_toolbox","sprite":"wave_hello","start":63.9856,"end":66.0802,"hold":68.7802,"chars":[["胶",63.9856,64.071],["带",64.0603,64.1466],["飞",64.1359,64.2139],["蛾",64.2032,64.282],["与",64.2713,64.3502],["红",64.3395,64.4246],["绿",64.4139,64.4923],["灯",64.4816,64.5668],["标",64.5561,64.6426],["尺",64.6319,64.7164],["，",64.7164,64.7164],["最",64.8564,64.9324],["后",64.9217,65.0104],["一",64.9997,65.0715],["件",65.0608,65.1363],["法",65.1256,65.2029],["器",65.1922,65.2757],["，",65.2757,65.2757],["五",65.4157,65.4935],["格",65.4828,65.5658],["满",65.5551,65.6298],["载",65.6191,65.6979],["入",65.6872,65.7659],["箱",65.7552,65.8402],["！",65.8402,65.8402]]}]};
+const DUR = CUES.dur;
+const S = CUES.lines.map(L => L.start);
+
+/* ---------- 数学与缓动工具 ---------- */
+const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = t => t * t * (3 - 2 * t);
+const eout = t => 1 - Math.pow(1 - t, 3);
+const ein = t => t * t * t;
+const eback = t => { const c = 1.9; const u = t - 1; return 1 + (c + 1) * u * u * u + c * u * u; };
+const pop = (t, a, d = 0.16) => { const p = seg(t, a, a + d); return p <= 0 ? 0 : eback(p); };
+const win = (t, a, b, fi = 0.08, fo = 0.08) => clamp((t - a) / fi) * clamp((b - t) / fo);
+const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const mixc = (c1, c2, t) => [0, 1, 2].map(i => Math.round(lerp(c1[i], c2[i], t)));
+const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+
+/* ---------- 1× 原生锐利文字引擎（主画布绘制） ---------- */
+const FONT_CJK = '"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","WenQuanYi Micro Hei",sans-serif';
+const FONT_MONO = '"Cascadia Mono","Consolas","Courier New",monospace';
+const meas = document.createElement('canvas').getContext('2d');
+const glyphCache = new Map();
+const fontOf = (Sz, weight, mono) => `${weight || 'bold'} ${Sz}px ${mono ? FONT_MONO : FONT_CJK}`;
+
+function glyph(ch, Sz, col, stroke, mono, weight) {
+  const key = ch + '|' + Sz + '|' + col + '|' + stroke + '|' + mono + '|' + weight;
+  let c = glyphCache.get(key);
+  if (c) return c;
+  const f = fontOf(Sz, weight, mono);
+  meas.font = f;
+  const adv = meas.measureText(ch).width;
+  const w = Math.max(1, Math.ceil(adv)), h = Math.ceil(Sz * 1.45);
+  c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2;
+  const q = c.getContext('2d');
+  q.font = f; q.textBaseline = 'top';
+  if (stroke) { q.lineWidth = Math.max(4, Sz / 3); q.strokeStyle = stroke; q.lineJoin = 'round'; q.strokeText(ch, 1, 1); }
+  q.fillStyle = col; q.fillText(ch, 1, 1);
+  c._adv = adv;
+  glyphCache.set(key, c);
+  if (glyphCache.size > 4000) glyphCache.clear();
+  return c;
+}
+function measure(s, Sz, mono, weight) { meas.font = fontOf(Sz, weight, mono); return meas.measureText(s).width; }
+function txt(s, x, y, Sz, col, o = {}) {
+  const mono = !!o.mono, weight = o.weight || 'bold', stroke = o.stroke || null;
+  const adv = measure(s, Sz, mono, weight);
+  let dx = x, dy = y;
+  if (o.align === 'center') dx = x - adv / 2; else if (o.align === 'right') dx = x - adv;
+  if (o.valign === 'middle') dy = y - Sz * 0.72; else if (o.valign === 'bottom') dy = y - Sz * 1.45;
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  for (const ch of s) {
+    const c = glyph(ch, Sz, col, stroke, mono, weight);
+    ctx.drawImage(c, Math.round(dx) - 1, Math.round(dy) - 1);
+    dx += c._adv;
+  }
+  return adv;
+}
+
+/* ---------- 东京星夜色板（shared/palette.md 方案 A） ---------- */
+const C = {
+  ink: '#0b1020', night0: '#0f1529', night1: '#1c284c', night2: '#384b7a',
+  panel: 'rgba(16,22,40,0.93)', panelSolid: '#141a30',
+  line: '#6ca0f6', lineLo: '#5473b8',
+  cream: '#f1f4ff', dim: '#9aa7cc', dimLo: '#5c6b8c',
+  pink: '#f27999', amber: '#f0c06c', mint: '#63d2b9', lav: '#b38ef6',
+  red: '#f05264', redLo: '#99283a', redHi: '#ff8a96',
+  paper: '#f5f2ea', paperLo: '#cdd4e8', paperInk: '#1f2842', paperLine: '#c5d0e6',
+  ice: '#7dc4f6', grey: '#9fb0cf', greyHi: '#dce6fa', greyLo: '#5c6b8c',
+  lamp: '#ffe79e', sea: '#4d8fd6', seaLo: '#3a73b8', seaHi: '#9fd6ff',
+  mintLo: '#264d4a', brassLo: '#a87a32', mothBody: '#5a3b26', mothWing: '#c9975b', mothChar: '#2d1c14',
+};
+const PAL = ['#6ca0f6', '#63d2b9', '#b38ef6', '#f27999', '#f0c06c', '#7dc4f6', '#8fd18b', '#e6947c'];
+
+/* ---------- 7 张 Hajimi 透明底精灵 ---------- */
+const SPR = {};
+for (const n of ['neutral', 'blink', 'explaining', 'cheerful_point', 'surprised', 'wave_hello', 'wink_deadpan']) {
+  SPR[n] = document.getElementById('sp_' + n);
+}
+
+/* ---------- 像素绘图原语（320x180 离屏缓冲） ---------- */
+const R = (x, y, w, h, col) => {
+  if (w <= 0 || h <= 0) return;
+  g.fillStyle = col;
+  g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h)));
+};
+const FR = (x, y, w, h, col) => {
+  R(x, y, w, 1, col); R(x, y + h - 1, w, 1, col);
+  R(x, y, 1, h, col); R(x + w - 1, y, 1, h, col);
+};
+const PN = (x, y, w, h, fill, border, shadow = true) => {
+  if (shadow) { g.fillStyle = 'rgba(0,0,0,0.34)'; g.fillRect(Math.round(x) + 2, Math.round(y) + 2, Math.round(w), Math.round(h)); }
+  R(x, y, w, h, fill);
+  if (border) FR(x, y, w, h, border);
+};
+function LINE(x0, y0, x1, y1, col, th = 1) {
+  const dx = x1 - x0, dy = y1 - y0;
+  const st = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy))));
+  g.fillStyle = col;
+  for (let i = 0; i <= st; i++) {
+    g.fillRect(Math.round(x0 + dx * i / st), Math.round(y0 + dy * i / st), th, th);
+  }
+}
+function EL(cx, cy, rx, ry, col, a0 = 0, a1 = Math.PI * 2, th = 1) {
+  const n = Math.max(24, Math.ceil((rx + ry) * 3));
+  g.fillStyle = col;
+  for (let i = 0; i <= n; i++) {
+    const a = a0 + (a1 - a0) * i / n;
+    g.fillRect(Math.round(cx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry), th, th);
+  }
+}
+function ELL(cx, cy, rx, ry, col) {
+  g.fillStyle = col;
+  const rxi = Math.max(1, Math.round(rx)), ryi = Math.max(1, Math.round(ry));
+  for (let i = -rxi; i <= rxi; i++) for (let j = -ryi; j <= ryi; j++) {
+    if ((i * i) / (rxi * rxi) + (j * j) / (ryi * ryi) <= 1) g.fillRect(Math.round(cx) + i, Math.round(cy) + j, 1, 1);
+  }
+}
+function cpanel(x, y, w, h, fill, border, shadow = true) {
+  if (shadow) { ctx.fillStyle = 'rgba(0,0,0,0.30)'; ctx.fillRect(x + 6, y + 6, w, h); }
+  ctx.fillStyle = fill; ctx.fillRect(x, y, w, h);
+  if (border) {
+    ctx.fillStyle = border;
+    ctx.fillRect(x, y, w, 4); ctx.fillRect(x, y + h - 4, w, 4);
+    ctx.fillRect(x, y, 4, h); ctx.fillRect(x + w - 4, y, 4, h);
+  }
+}
+function tag(t, t0, x, y, s, rot, fill, border, col, Sz) {
+  const p = pop(t, t0, 0.16); if (p <= 0) return;
+  const sz = Sz || 26;
+  const w = measure(s, sz) + 30, h = sz + 24;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0);
+  ctx.scale(0.55 + 0.45 * p, 0.55 + 0.45 * p);
+  cpanel(-w / 2, -h / 2, w, h, fill, border, false);
+  txt(s, 0, 0, sz, col, { align: 'center', valign: 'middle' });
+  ctx.restore();
+}
+
+/* ---------- 跨年代呼吸氛围色板（同源东京星夜） ---------- */
+const MOODS = {
+  retro47: [[14, 22, 42], [24, 42, 74], [48, 76, 114]],
+  spark47: [[22, 18, 38], [44, 34, 62], [86, 56, 78]],
+  qa90s:   [[15, 22, 44], [28, 42, 78], [58, 78, 124]],
+  ci2000:  [[12, 23, 48], [26, 48, 92], [58, 96, 146]],
+  alarm:   [[24, 15, 34], [52, 26, 50], [98, 46, 68]],
+  law:     [[15, 21, 41], [30, 40, 74], [64, 78, 122]],
+  flip26:  [[18, 20, 50], [38, 42, 94], [84, 78, 148]],
+  climax:  [[16, 22, 52], [38, 52, 108], [96, 106, 168]],
+  studio:  [[18, 24, 48], [34, 46, 86], [76, 86, 134]],
+  finale:  [[20, 28, 58], [46, 60, 110], [108, 112, 166]],
+};
+const MOODKEYS = [
+  [0, 'retro47'], [S[1] - 0.2, 'retro47'], [S[1] + 0.3, 'spark47'],
+  [S[2] - 0.3, 'spark47'], [S[2] + 0.3, 'retro47'],
+  [S[3] - 0.3, 'retro47'], [S[3] + 0.3, 'qa90s'],
+  [S[5] - 0.3, 'qa90s'], [S[5] + 0.3, 'ci2000'],
+  [28.05, 'ci2000'], [28.35, 'alarm'], [31.2, 'alarm'],
+  [S[7] + 0.3, 'law'], [S[8] - 0.2, 'law'], [S[8] + 0.4, 'flip26'],
+  [S[11] - 0.2, 'flip26'], [S[11] + 0.5, 'climax'],
+  [S[12] - 0.2, 'climax'], [S[12] + 0.3, 'studio'],
+  [S[14] - 0.2, 'studio'], [S[14] + 0.5, 'finale'], [DUR, 'finale'],
+];
+function moodAt(t) {
+  let i = 0; while (i < MOODKEYS.length - 2 && t >= MOODKEYS[i + 1][0]) i++;
+  const a = MOODKEYS[i], b = MOODKEYS[i + 1];
+  const p = ease(seg(t, a[0], b[0]));
+  return [0, 1, 2].map(k => mixc(MOODS[a[1]][k], MOODS[b[1]][k], p));
+}
+const STARS = [];
+for (let i = 0; i < 56; i++) STARS.push([hash(i * 1.7) * PW, hash(i * 5.3) * 100, hash(i * 9.1)]);
+function sky(t, horizon = 136) {
+  const m = moodAt(t);
+  for (let b = 0; b < 12; b++) {
+    const p = b / 11;
+    const c = p < 0.55 ? mixc(m[0], m[1], p / 0.55) : mixc(m[1], m[2], (p - 0.55) / 0.45);
+    g.fillStyle = rgb(c);
+    g.fillRect(0, Math.round(b * horizon / 12), PW, Math.ceil(horizon / 12) + 1);
+  }
+  for (let i = 0; i < STARS.length; i++) {
+    const s = STARS[i];
+    if (s[1] > horizon - 4) continue;
+    const tw = 0.55 + 0.45 * Math.sin(t * (1.2 + s[2] * 2.2) + i);
+    g.globalAlpha = tw * (0.24 + s[2] * 0.46);
+    g.fillStyle = i % 5 === 0 ? C.lamp : i % 7 === 0 ? C.mint : '#e6ecf2';
+    g.fillRect(Math.round(s[0]), Math.round(s[1]), 1, 1);
+  }
+  g.globalAlpha = 1;
+}
+function moon(t, alpha = 0.8) {
+  g.globalAlpha = alpha;
+  const mx = 192, my = 24;
+  for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) {
+    if (i * i + j * j <= 27) {
+      g.fillStyle = (i + j > 3) ? '#d9d2c0' : '#f1ecdc';
+      g.fillRect(mx + i, my + j, 1, 1);
+    }
+  }
+  g.globalAlpha = 1;
+}
+function floorAt(gy = 136, line = '#5473b8') {
+  R(0, gy, PW, PH - gy, '#141c38');
+  R(0, gy, PW, 1, line);
+  R(0, gy + 1, PW, 1, 'rgba(255,255,255,0.07)');
+}
+
+/* ---------- 复用像素道具库 ---------- */
+function gear(cx, cy, r, col, rot, teeth = 8) {
+  g.fillStyle = col;
+  for (let i = -r - 2; i <= r + 2; i++) for (let j = -r - 2; j <= r + 2; j++) {
+    const d = Math.sqrt(i * i + j * j), a = Math.atan2(j, i) + rot;
+    if (d <= r + (Math.cos(a * teeth) > 0.35 ? 2 : 0)) g.fillRect(Math.round(cx) + i, Math.round(cy) + j, 1, 1);
+  }
+  const hi = Math.max(1, Math.floor(r * 0.38));
+  g.fillStyle = C.night0;
+  for (let i = -hi; i <= hi; i++) for (let j = -hi; j <= hi; j++) {
+    if (i * i + j * j <= hi * hi) g.fillRect(Math.round(cx) + i, Math.round(cy) + j, 1, 1);
+  }
+}
+function bolt(x0, y0, x1, y1, t, col, seed) {
+  const n = 6, k = Math.floor(t * 20);
+  let px = x0, py = y0;
+  g.fillStyle = col;
+  for (let i = 1; i <= n; i++) {
+    const u = i / n, j = i < n ? 1 : 0;
+    const qx = lerp(x0, x1, u) + (hash(seed + i * 3.1 + k) - 0.5) * 9 * j;
+    const qy = lerp(y0, y1, u) + (hash(seed * 2 + i * 5.3 + k) - 0.5) * 9 * j;
+    LINE(px, py, qx, qy, col, 1);
+    px = qx; py = qy;
+  }
+}
+function sparks(x, y, t, n, col, spread = 18) {
+  for (let k = 0; k < n; k++) {
+    const f = Math.floor(t * 16) + k * 7;
+    const a = hash(f * 1.3) * Math.PI * 2, d = 4 + hash(f * 2.7) * spread;
+    g.fillStyle = k % 2 ? col : C.amber;
+    g.fillRect(Math.round(x + Math.cos(a) * d), Math.round(y + Math.sin(a) * d * 0.8), 2, 2);
+  }
+}
+/** 标志性烤焦像素飞蛾（支持不同缩放倍率 s） */
+function drawMoth(cx, cy, s = 1, charred = true) {
+  const u = Math.max(1, Math.round(s));
+  const wcol = charred ? C.mothWing : '#e8c488';
+  const bcol = charred ? C.mothBody : '#7a5436';
+  const spot = charred ? C.mothChar : '#f0c06c';
+  // 左右羽翼（上下两瓣）
+  R(cx - 7 * u, cy - 3 * u, 6 * u, 4 * u, wcol);
+  R(cx + 2 * u, cy - 3 * u, 6 * u, 4 * u, wcol);
+  R(cx - 5 * u, cy + 1 * u, 4 * u, 3 * u, '#b07b45');
+  R(cx + 2 * u, cy + 1 * u, 4 * u, 3 * u, '#b07b45');
+  // 烤焦翅斑
+  R(cx - 6 * u, cy - 2 * u, 2 * u, 2 * u, spot);
+  R(cx + 5 * u, cy - 2 * u, 2 * u, 2 * u, spot);
+  R(cx - 4 * u, cy + 2 * u, 1 * u, 1 * u, spot);
+  R(cx + 4 * u, cy + 2 * u, 1 * u, 1 * u, spot);
+  // 躯干与触角
+  R(cx - 1 * u, cy - 4 * u, 3 * u, 8 * u, bcol);
+  R(cx, cy - 3 * u, 1 * u, 6 * u, spot);
+  R(cx - 3 * u, cy - 6 * u, 2 * u, 1 * u, bcol);
+  R(cx - 2 * u, cy - 5 * u, 1 * u, 1 * u, bcol);
+  R(cx + 2 * u, cy - 6 * u, 2 * u, 1 * u, bcol);
+  R(cx + 2 * u, cy - 5 * u, 1 * u, 1 * u, bcol);
+}
+/** 半透明斜贴胶带（可带粘贴进度 p ∈ [0,1]） */
+function drawTape(cx, cy, len = 26, p = 1) {
+  if (p <= 0) return;
+  const n = Math.max(1, Math.round(len * clamp(p)));
+  for (let i = 0; i < n; i++) {
+    const u = i - len / 2;
+    const x = Math.round(cx + u * 0.85), y = Math.round(cy - u * 0.45);
+    g.fillStyle = (i === 0 || i === n - 1) ? 'rgba(241,244,255,0.68)' : 'rgba(218,236,255,0.44)';
+    g.fillRect(x - 2, y - 3, 5, 6);
+    if (i % 5 === 2) { g.fillStyle = 'rgba(255,255,255,0.42)'; g.fillRect(x - 1, y - 2, 2, 1); }
+  }
+}
+/** 标志性红绿灯验收标尺（竖向三色信号灯 + 琥珀金刻度尺） */
+function drawRulerTower(cx, cy, activeLight, t, sc = 1) {
+  const u = sc;
+  const rw = Math.round(14 * u), rh = Math.round(38 * u);
+  const x = Math.round(cx - rw / 2), y = Math.round(cy - rh / 2);
+  // 琥珀金刻度尺底板
+  R(x - Math.round(3 * u), y + Math.round(4 * u), rw + Math.round(6 * u), rh - Math.round(2 * u), C.amber);
+  FR(x - Math.round(3 * u), y + Math.round(4 * u), rw + Math.round(6 * u), rh - Math.round(2 * u), C.lamp);
+  // 两侧标尺刻度线
+  const ticks = 7;
+  for (let i = 0; i < ticks; i++) {
+    const ty = y + Math.round((7 + i * 4.5) * u);
+    R(x - Math.round(2 * u), ty, Math.round((i % 2 ? 3 : 2) * u), 1, C.ink);
+    R(x + rw, ty, Math.round((i % 2 ? 3 : 2) * u), 1, C.ink);
+  }
+  // 中央深海红绿灯柱
+  PN(x + Math.round(1 * u), y, rw - Math.round(2 * u), rh - Math.round(4 * u), '#141a30', C.line, false);
+  const lights = [
+    ['red', C.red, '#3b1824'],
+    ['amber', C.amber, '#40341a'],
+    ['green', C.mint, '#193b37'],
+  ];
+  lights.forEach(([nm, onCol, offCol], idx) => {
+    const ly = y + Math.round((5 + idx * 10) * u);
+    const on = activeLight === nm || activeLight === 'all';
+    if (on) {
+      g.globalAlpha = 0.30 + 0.12 * Math.sin(t * 7 + idx);
+      ELL(cx, ly + Math.round(2 * u), Math.round(6 * u), Math.round(6 * u), onCol);
+      g.globalAlpha = 1;
+    }
+    R(cx - Math.round(3 * u), ly, Math.round(6 * u), Math.round(5 * u), on ? onCol : offCol);
+    if (on) R(cx - Math.round(2 * u), ly + 1, Math.round(2 * u), Math.round(2 * u), '#ffffff');
+  });
+}
+/** 迷你 AI 机器人（支持微笑/忙碌/背手） */
+function miniAI(x, y, t, o = {}) {
+  const col = o.col || C.lav;
+  const bob = o.still ? 0 : Math.sin(t * 6 + x * 0.1) * 1;
+  const yy = Math.round(y + bob);
+  // 头盔/机身
+  R(x - 6, yy - 18, 12, 9, '#dfe6ff');
+  R(x - 5, yy - 16, 10, 5, '#141a30');
+  // 眼睛
+  const eyeCol = o.red ? C.red : o.happy ? C.mint : C.amber;
+  if (o.happy) {
+    R(x - 4, yy - 14, 3, 1, eyeCol); R(x - 3, yy - 15, 1, 1, eyeCol);
+    R(x + 1, yy - 14, 3, 1, eyeCol); R(x + 2, yy - 15, 1, 1, eyeCol);
+  } else {
+    R(x - 4, yy - 15, 2, 2, eyeCol); R(x + 2, yy - 15, 2, 2, eyeCol);
+  }
+  // 天线
+  R(x - 1, yy - 21, 2, 3, '#dfe6ff'); R(x - 2, yy - 22, 4, 1, o.hat ? C.amber : col);
+  // 身体与手臂
+  R(x - 5, yy - 9, 10, 9, col);
+  R(x - 3, yy - 7, 6, 4, '#eaf6ff'); R(x - 2, yy - 6, 4, 2, o.red ? C.red : C.mint);
+  if (o.hammer) {
+    const sw = Math.sin(t * 16) * 3;
+    R(x + 5, yy - 8 + sw, 5, 3, col);
+    R(x + 9, yy - 13 + sw, 2, 8, C.amber); R(x + 7, yy - 14 + sw, 6, 3, C.greyHi);
+  } else {
+    R(x - 8, yy - 7, 3, 6, col); R(x + 5, yy - 7, 3, 6, col);
+  }
+}
+/** 迷你像素人类程序员/工程师 */
+function miniHuman(x, y, t, o = {}) {
+  const coat = o.coat || C.paper;
+  const hair = o.hair || '#2a3550';
+  R(x - 4, y - 10, 8, 10, coat);
+  R(x - 3, y - 17, 6, 7, '#f3d2b4');
+  R(x - 4, y - 19, 8, 3, hair);
+  // 眼镜
+  if (o.glasses) {
+    R(x - 3, y - 15, 3, 2, '#141a30'); R(x + 1, y - 15, 3, 2, '#141a30');
+    R(x - 2, y - 14, 1, 1, C.ice); R(x + 2, y - 14, 1, 1, C.ice);
+  } else {
+    R(x - 2, y - 14, 1, 2, '#141a30'); R(x + 1, y - 14, 1, 2, '#141a30');
+  }
+  if (o.armsUp) {
+    R(x - 7, y - 17, 3, 7, coat); R(x + 4, y - 17, 3, 7, coat);
+  } else {
+    R(x - 6, y - 9, 2, 6, coat); R(x + 4, y - 9, 2, 6, coat);
+  }
+}
+
+/* =======================================================================
+   镜头 0 · 1947.09.09 哈佛 Mark II 巨型机房（0.00 – 3.77s）
+   ======================================================================= */
+function drawMarkIIWall(t, faultAt = Infinity) {
+  // 机房墙壁与顶灯暖光锥
+  R(12, 22, 200, 114, '#182442'); FR(12, 22, 200, 114, C.lineLo);
+  for (const lx of [56, 114, 172]) {
+    R(lx - 8, 18, 16, 4, C.brassLo); R(lx - 6, 22, 12, 2, C.lamp);
+    g.globalAlpha = 0.08;
+    for (let k = 0; k < 12; k++) R(lx - 8 - k * 2, 24 + k * 5, 16 + k * 4, 5, C.lamp);
+    g.globalAlpha = 1;
+  }
+  // 5 组大型机电继电器机柜
+  for (let b = 0; b < 5; b++) {
+    const bx = 20 + b * 37;
+    PN(bx, 34, 33, 98, '#131d36', C.lineLo, false);
+    R(bx + 2, 36, 29, 7, '#25355a');
+    // 顶部转动的穿孔纸带卷盘
+    if (b === 1 || b === 3) {
+      const sp = t < faultAt ? t * 2.4 : faultAt * 2.4;
+      gear(bx + 16, 48, 7, C.grey, sp, 6);
+      R(bx + 12, 56, 8, 22, C.paper);
+      for (let d = 0; d < 6; d++) {
+        const dy = 58 + ((d * 3 + Math.floor(sp * 3)) % 18);
+        R(bx + 14 + (d % 2) * 3, dy, 1, 1, C.paperInk);
+      }
+    }
+    // 继电器开关矩阵 + 薄荷青指示灯
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++) {
+      if ((b === 1 || b === 3) && r < 3) continue;
+      const ly = 48 + r * 13, lx = bx + 5 + c * 6;
+      const isFault = t >= faultAt;
+      const on = !isFault && (Math.floor(t * (2.6 + hash(b * 5 + r * 3 + c)) + hash(b + r + c) * 9) % 3 !== 0);
+      R(lx, ly, 4, 7, '#0f1529');
+      R(lx + 1, ly + 1, 2, 2, isFault ? (b === 2 && r === 2 ? C.red : '#25324a') : (on ? C.mint : C.mintLo));
+      R(lx + 1, ly + 4, 2, 2, '#5473b8');
+    }
+  }
+}
+function shot01(t) {
+  sky(t, 136); floorAt(136, C.mint);
+  drawMarkIIWall(t, Infinity);
+  // 前景值班台与示波器
+  PN(16, 114, 62, 22, '#222d4e', C.brassLo, true);
+  R(22, 102, 24, 14, '#141a30'); FR(22, 102, 24, 14, C.mint);
+  for (let i = 0; i < 18; i++) {
+    const wy = 109 + Math.round(Math.sin(i * 0.65 + t * 8) * 3);
+    R(25 + i, wy, 1, 1, C.mint);
+  }
+  miniHuman(196, 136, t, { coat: C.paper, glasses: true });
+}
+function shot01O(t) {
+  const p = pop(t, 0.0, 0.18);
+  if (p > 0) {
+    ctx.save(); ctx.translate(148, 106 - (1 - p) * 34); ctx.rotate(-0.04);
+    cpanel(-88, -32, 176, 64, C.pink, C.cream);
+    txt('第五幕', 0, 0, 38, '#fff7f0', { align: 'center', valign: 'middle' });
+    ctx.restore();
+  }
+  if (t > 0.25) {
+    ctx.globalAlpha = seg(t, 0.25, 0.55);
+    cpanel(256, 78, 536, 56, 'rgba(16,22,40,0.88)', C.lineLo, false);
+    txt('1947 年那只烤焦的飞蛾', 524, 106, 26, C.cream, { align: 'center', valign: 'middle' });
+    ctx.globalAlpha = 1;
+  }
+  if (t > 0.72) {
+    ctx.globalAlpha = seg(t, 0.72, 1.05);
+    cpanel(48, 456, 368, 42, 'rgba(16,22,40,0.90)', C.mint, false);
+    txt('HARVARD MARK II · 1947.09.09', 232, 477, 18, C.mint, { mono: true, align: 'center', valign: 'middle' });
+    ctx.globalAlpha = 1;
+  }
+  if (t > 1.95) {
+    ctx.globalAlpha = seg(t, 1.95, 2.35);
+    txt('一台占满整间屋子的机电巨兽', 580, 502, 22, C.dim, { align: 'center', stroke: C.ink });
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* =======================================================================
+   镜头 1 · 第 70 号继电器噼啪冒烟，镊子夹出烤焦飞蛾（3.77 – 8.15s）
+   ======================================================================= */
+function shot02(t) {
+  sky(t, 136); floorAt(136, C.lineLo);
+  // 特写：Panel F 机柜 + 放大的 #70 号继电器窗口
+  PN(20, 22, 188, 114, '#182442', C.lineLo, true);
+  // 背景小继电器阵列（故障熄灭）
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++) {
+    if (c >= 1 && c <= 4 && r >= 1 && r <= 3) continue;
+    const bx = 30 + c * 28, by = 32 + r * 18;
+    R(bx, by, 18, 12, '#101830'); FR(bx, by, 18, 12, '#2d3f68');
+    R(bx + 3, by + 4, 3, 3, t < 4.1 ? C.mint : '#2e3850');
+  }
+  // 中央特写窗口：第 70 号继电器腔体
+  const fault = t >= 4.02;
+  PN(58, 40, 112, 68, '#0c1326', fault ? C.red : C.amber, true);
+  // 铜质电磁线圈与触点弹片
+  R(68, 54, 24, 38, C.brassLo); FR(68, 54, 24, 38, C.amber);
+  for (let i = 0; i < 6; i++) R(71, 58 + i * 5, 18, 2, '#6e4d1c');
+  // 触点臂与卡死缝隙
+  R(92, 68, 24, 4, C.greyHi); R(114, 62, 6, 16, C.amber);
+  R(128, 62, 6, 16, C.amber); R(134, 68, 26, 4, C.greyHi);
+  // 噼啪电弧 + 浓烟
+  if (t >= 3.92 && t < 5.05) {
+    bolt(116, 70, 130, 70, t, C.amber, 11);
+    bolt(118, 64, 128, 76, t, C.red, 19);
+    sparks(122, 70, t, 10, C.red, 16);
+  }
+  if (t >= 4.05) {
+    for (let k = 0; k < 8; k++) {
+      const ph = ((t - 4.05) * 0.85 + k * 0.14) % 1;
+      const sx = 122 + Math.sin(t * 3 + k * 2.1) * 7, sy = 64 - ph * 38;
+      g.globalAlpha = (1 - ph) * (t < 5.4 ? 0.55 : 0.22);
+      ELL(sx, sy, 3 + ph * 4, 2 + ph * 3, '#9aa7cc');
+    }
+    g.globalAlpha = 1;
+  }
+  // 镊子伸入并夹起飞蛾
+  const reach = ease(seg(t, 4.65, 5.05));
+  const lift = ease(seg(t, 5.08, 5.75));
+  const mx = lerp(122, 114, lift), my = lerp(70, 52, lift);
+  // 聚光圈（夹出后点亮）
+  if (lift > 0.3) {
+    g.globalAlpha = seg(lift, 0.3, 1) * 0.22;
+    ELL(mx, my, 24, 18, C.lamp);
+    g.globalAlpha = 1;
+  }
+  // 烤焦飞蛾
+  drawMoth(Math.round(mx), Math.round(my), lift > 0.4 ? 2 : 1, true);
+  // 银色像素镊子
+  if (reach > 0) {
+    const tx = lerp(196, mx + 2, reach), ty = lerp(22, my - 2, reach);
+    const hx = tx + 34, hy = ty - 26;
+    LINE(hx, hy, tx - 1, ty - 2, C.greyHi, 2);
+    LINE(hx + 2, hy + 2, tx + 2, ty + 2, C.grey, 2);
+    R(hx - 1, hy - 1, 5, 5, C.cream);
+  }
+  // 底部目瞪口呆的两位工程师
+  miniHuman(34, 136, t, { coat: C.paper, glasses: true, armsUp: t > 5.2 });
+  miniHuman(192, 136, t, { coat: '#d6def5', hair: '#4a3548', armsUp: t > 5.3 });
+}
+function shot02O(t) {
+  txt('PANEL F · RELAY #70', 456, 134, 18, C.amber, { mono: true, align: 'center', stroke: C.ink });
+  if (t > 4.02 && t < 5.02) {
+    tag(t, 4.02, 488, 224, '⚡ 噼啪！卡死了', -0.05, 'rgba(16,22,40,0.92)', C.red, C.redHi, 24);
+  }
+  if (t > 5.30) {
+    tag(t, 5.30, 684, 212, 'BUG #001 · 烤焦飞蛾', 0.04, 'rgba(16,22,40,0.92)', C.amber, C.amber, 24);
+  }
+  if (t > 5.85) {
+    const p = pop(t, 5.85, 0.14);
+    ctx.save(); ctx.translate(140, 444); ctx.scale(0.6 + 0.4 * p, 0.6 + 0.4 * p);
+    txt('?!', 0, 0, 32, C.lamp, { mono: true, align: 'center', stroke: C.ink });
+    ctx.restore();
+  }
+  if (t > 6.25) {
+    ctx.globalAlpha = seg(t, 6.25, 6.65);
+    txt('全场工程师目瞪口呆', 456, 514, 22, C.cream, { align: 'center', stroke: C.ink });
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* =======================================================================
+   镜头 2 · 暖米白手写值班日志本 + 半透明胶带斜贴飞蛾（8.15 – 12.56s）
+   ======================================================================= */
+function shot03(t) {
+  sky(t, 136); floorAt(136, C.brassLo);
+  // 深木桌台面
+  R(0, 118, PW, 26, '#1f233b'); R(0, 118, PW, 1, C.brassLo);
+  // 翻开的精装值班日志本（暖米白纸 #f5f2ea）
+  const open = eout(seg(t, 8.15, 8.48));
+  const bw = Math.round(166 * open), bx = Math.round(114 - bw / 2), by = 24, bh = 104;
+  PN(bx - 4, by - 3, bw + 8, bh + 6, '#3b2e3a', C.brassLo, true);
+  R(bx, by, bw, bh, C.paper);
+  if (open > 0.7) {
+    // 书脊阴影 + 横线纸格 + 左侧红竖线
+    R(113, by, 3, bh, '#d9d3c3'); R(114, by, 1, bh, '#b8b09c');
+    for (let y = by + 14; y < by + bh - 4; y += 8) R(bx + 4, y, bw - 8, 1, C.paperLine);
+    R(bx + 14, by, 1, bh, 'rgba(240,82,100,0.35)');
+    // 左页微缩电路草图
+    FR(bx + 20, by + 54, 42, 26, '#7082a8');
+    LINE(bx + 26, by + 67, bx + 54, by + 67, '#1f2842', 1);
+    R(bx + 37, by + 63, 8, 8, C.brassLo);
+    // 右页飞蛾与透明胶带贴合动画
+    const mPop = eout(seg(t, 8.32, 8.62));
+    if (mPop > 0) {
+      const my = Math.round(lerp(36, 62, mPop));
+      drawMoth(156, my, 2, true);
+    }
+    const tapeP = ease(seg(t, 8.58, 9.10));
+    if (tapeP > 0) {
+      drawTape(156, 62, 34, tapeP);
+    }
+    // 胶带压紧瞬间的微光
+    if (t > 9.05 && t < 9.5) {
+      g.globalAlpha = (1 - seg(t, 9.05, 9.5)) * 0.55;
+      R(140, 50, 32, 24, '#ffffff');
+      g.globalAlpha = 1;
+    }
+  }
+  // 桌边钢笔
+  R(198, 118, 22, 3, '#1f2842'); R(202, 118, 4, 3, C.amber); R(195, 119, 3, 1, C.amber);
+}
+function shot03O(t) {
+  if (t > 8.45) {
+    ctx.globalAlpha = seg(t, 8.45, 8.75);
+    txt('9 Sept 1947', 200, 128, 20, C.paperInk, { mono: true });
+    txt('15:45 Relay #70', 200, 162, 16, '#48587a', { mono: true });
+    txt('Panel F · Moth', 200, 190, 16, '#48587a', { mono: true });
+    ctx.globalAlpha = 1;
+  }
+  // 经典历史手写名句（随配音逐字浮现）
+  const q1 = 'First actual case of';
+  const q2 = 'bug being found.';
+  const total = q1.length + q2.length;
+  const n = Math.floor(seg(t, 9.16, 10.12) * total);
+  if (n > 0) {
+    const s1 = q1.slice(0, Math.min(n, q1.length));
+    const s2 = q2.slice(0, Math.max(0, n - q1.length));
+    txt(s1, 624, 356, 20, C.paperInk, { mono: true, align: 'center' });
+    if (s2) txt(s2, 624, 388, 22, '#99283a', { mono: true, align: 'center' });
+  }
+  if (t > 10.35) {
+    tag(t, 10.35, 624, 466, '“Bug” 一词由此传遍世界', -0.02, 'rgba(16,22,40,0.92)', C.amber, C.amber, 22);
+  }
+}
+
+/* =======================================================================
+   镜头 3 · 五十年人海 QA：戴眼镜测试员拿纸单逐个打勾 + 日历飞转（12.56 – 17.28s）
+   ======================================================================= */
+function shot04(t) {
+  sky(t, 136); floorAt(136, C.lineLo);
+  // 办公室内墙与冷白日光灯
+  R(10, 20, 204, 116, '#15203d'); FR(10, 20, 204, 116, '#2f4470');
+  R(46, 24, 52, 3, '#dce6fa'); R(124, 24, 52, 3, '#dce6fa');
+  // 顶部右侧：墙上飞速翻页的 30 天日历
+  PN(148, 32, 54, 36, C.paper, C.lineLo, true);
+  R(148, 32, 54, 9, C.pink);
+  // 飞散的日历撕纸
+  for (let k = 0; k < 5; k++) {
+    const ph = ((t - 12.7) * 1.4 + k * 0.21) % 1;
+    if (t < 13.0) break;
+    g.globalAlpha = (1 - ph) * 0.75;
+    R(152 - ph * 34, 42 + ph * 22 + Math.sin(ph * 6 + k) * 3, 12, 9, C.paper);
+  }
+  g.globalAlpha = 1;
+  // 左侧墙上时间条面板：写半年 / 测一月
+  PN(18, 32, 112, 32, '#0f162c', C.lineLo, true);
+  R(24, 46, 62, 6, C.line);
+  const qaP = seg(t, 13.8, 16.5);
+  R(88, 46, 36 * qaP, 6, C.amber);
+  // 前景一排 4 位戴眼镜 QA 测试员 + CRT + 长纸质检查单
+  R(14, 114, 196, 22, '#243254'); R(14, 114, 196, 2, C.lineLo);
+  for (let i = 0; i < 4; i++) {
+    const tx = 36 + i * 46;
+    // CRT 显示器
+    PN(tx - 10, 86, 22, 18, '#2b395c', C.lineLo, false);
+    R(tx - 8, 88, 18, 13, '#0d182e');
+    // 屏幕上一个个被点击的方块按钮
+    const act = Math.floor(t * 4.5 + i * 2) % 4;
+    for (let b = 0; b < 4; b++) {
+      R(tx - 6 + (b % 2) * 7, 90 + Math.floor(b / 2) * 5, 5, 3, b === act ? C.amber : C.mint);
+    }
+    // 测试员
+    miniHuman(tx + 12, 114, t + i * 0.4, { coat: i % 2 ? '#5473b8' : '#6f85b8', glasses: true });
+    // 手里长长的纸质检查单（随点击微微抖动）
+    const py = 104 + (Math.floor(t * 5 + i) % 2);
+    R(tx - 2, py, 12, 18, C.paper);
+    for (let r = 0; r < 5; r++) {
+      const checked = ((Math.floor(t * 3 + i) % 6) > r);
+      R(tx, py + 2 + r * 3, 2, 2, checked ? C.mint : '#9aa7cc');
+      R(tx + 3, py + 3 + r * 3, 5, 1, C.paperInk);
+    }
+  }
+}
+function shot04O(t) {
+  // 日历天数翻飞
+  const day = 1 + Math.floor(ease(seg(t, 13.2, 16.4)) * 29);
+  txt('QA MONTH', 700, 132, 14, '#fff7f0', { mono: true, align: 'center' });
+  txt('DAY ' + String(day).padStart(2, '0'), 700, 194, 30, C.paperInk, { mono: true, align: 'center' });
+  // 左侧时间对比条文字
+  txt('写代码 · 6个月', 202, 148, 16, C.line, { align: 'center' });
+  txt('人海测 · 1个月', 420, 148, 16, C.amber, { align: 'center' });
+  // 逐个打勾的浮动清单计数（与日历分列左右，零碰撞）
+  if (t > 13.6) {
+    const cnt = Math.floor(seg(t, 13.6, 16.8) * 1420);
+    cpanel(68, 280, 290, 44, 'rgba(16,22,40,0.90)', C.mint, false);
+    txt('✓ 手工勾选: ' + cnt + ' 项', 213, 302, 20, C.mint, { mono: true, align: 'center', valign: 'middle' });
+  }
+  if (t > 15.2) {
+    ctx.globalAlpha = seg(t, 15.2, 15.6);
+    txt('肉眼 + 纸单，靠人海战术硬扛五十年', 448, 514, 22, C.dim, { align: 'center', stroke: C.ink });
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* =======================================================================
+   镜头 4 · 光盘发往全国 → 出厂爆出大 Bug 招牌 + 抱头石化（17.28 – 22.18s）
+   ======================================================================= */
+function drawCD(cx, cy, r = 6) {
+  ELL(cx, cy, r, r, '#dce6fa');
+  R(cx - r + 2, cy - 2, r - 1, 2, C.ice);
+  R(cx, cy + 1, r - 2, 2, C.pink);
+  ELL(cx, cy, 2, 2, C.night0);
+}
+function shot05(t) {
+  sky(t, 118); moon(t, 0.7);
+  // 夜晚公路与地平线
+  R(0, 118, PW, 26, '#18213b'); R(0, 118, PW, 1, C.lineLo);
+  for (let x = 8; x < PW; x += 22) R(x, 128, 10, 2, 'rgba(240,192,108,0.45)');
+  // 左侧：黄金母盘压片机
+  PN(14, 62, 54, 56, '#233154', C.lineLo, true);
+  R(18, 66, 46, 10, '#141a30');
+  // 飞出的闪亮光盘堆
+  const pressP = seg(t, 17.3, 18.4);
+  for (let k = 0; k < 4; k++) {
+    const cp = clamp(pressP * 4 - k * 0.6);
+    if (cp > 0 && t < 18.6) drawCD(40 + k * 11, Math.round(lerp(82, 108, ease(cp))), 5);
+  }
+  // 货运卡车装满光盘发往全国（17.65–19.05s 向右开远）
+  const drive = ease(seg(t, 17.70, 19.05));
+  const tx = Math.round(lerp(72, 248, drive));
+  if (tx < 236) {
+    PN(tx, 84, 56, 28, C.paper, C.line, true);
+    R(tx + 56, 94, 16, 18, C.line); R(tx + 60, 97, 9, 7, C.ice);
+    ELL(tx + 12, 114, 5, 5, '#0f1529'); ELL(tx + 12, 114, 2, 2, C.grey);
+    ELL(tx + 46, 114, 5, 5, '#0f1529'); ELL(tx + 46, 114, 2, 2, C.grey);
+    ELL(tx + 64, 114, 5, 5, '#0f1529'); ELL(tx + 64, 114, 2, 2, C.grey);
+    // 车厢光盘标志与尾灯
+    drawCD(tx + 28, 98, 7);
+    R(tx - 2, 104, 2, 4, C.red);
+    if (drive > 0.05) for (let k = 0; k < 3; k++) {
+      const ph = ((t * 3 + k * 0.33) % 1);
+      g.globalAlpha = (1 - ph) * 0.4;
+      ELL(tx - 6 - ph * 14, 112 - ph * 4, 3, 2, C.dim);
+    }
+    g.globalAlpha = 1;
+  }
+  // 18.92s：红彤彤的像素大 Bug 招牌轰然弹出！
+  const bugPop = pop(t, 18.92, 0.18);
+  if (bugPop > 0) {
+    const bw = Math.round(112 * clamp(bugPop, 0, 1.08)), bh = Math.round(62 * clamp(bugPop, 0, 1.08));
+    const bx = Math.round(138 - bw / 2), by = Math.round(62 - bh / 2);
+    PN(bx, by, bw, bh, '#241122', C.red, true);
+    FR(bx + 2, by + 2, bw - 4, bh - 4, C.redHi);
+    // 红色闪光像素大虫子图标
+    if (bugPop > 0.6) {
+      const pulse = Math.floor(t * 8) % 2;
+      const cx = 104, cy = 62;
+      ELL(cx, cy + 2, 11, 9, pulse ? C.red : C.redHi);
+      ELL(cx, cy - 8, 6, 4, C.redLo);
+      R(cx - 14, cy - 2, 4, 2, C.redHi); R(cx + 11, cy - 2, 4, 2, C.redHi);
+      R(cx - 14, cy + 4, 4, 2, C.redHi); R(cx + 11, cy + 4, 4, 2, C.redHi);
+      R(cx - 4, cy - 13, 2, 4, C.amber); R(cx + 3, cy - 13, 2, 4, C.amber);
+      R(cx - 3, cy - 9, 2, 2, C.lamp); R(cx + 2, cy - 9, 2, 2, C.lamp);
+    }
+  }
+  // 左侧程序员：出厂发现 Bug 后抱头石化（2.60s 苦笑停顿）
+  const petrify = t >= 19.05;
+  miniHuman(52, 118, t, {
+    coat: petrify ? '#647088' : C.line,
+    hair: petrify ? '#495266' : '#2a3550',
+    armsUp: petrify,
+    glasses: true,
+  });
+  if (petrify) {
+    // 经典无语冷汗与黑线
+    for (let k = 0; k < 3; k++) R(46 + k * 5, 92, 1, 7, C.dim);
+    const sw = (t * 0.9) % 1;
+    R(60, 100 + sw * 10, 2, 3, C.ice);
+  }
+}
+function shot05O(t) {
+  if (t < 18.85) {
+    const n = Math.floor(ease(seg(t, 17.3, 18.4)) * 500000);
+    cpanel(52, 128, 316, 48, 'rgba(16,22,40,0.90)', C.amber, false);
+    txt('黄金母盘 ×' + n.toLocaleString('en-US'), 210, 152, 22, C.amber, { mono: true, align: 'center', valign: 'middle' });
+  }
+  if (t > 19.00) {
+    const p = pop(t, 19.00, 0.16);
+    ctx.save(); ctx.translate(612, 232); ctx.scale(0.6 + 0.4 * p, 0.6 + 0.4 * p);
+    txt('BUG!', 0, -18, 44, C.redHi, { mono: true, align: 'center', valign: 'middle', stroke: C.ink });
+    txt('已发往全国', 0, 28, 22, C.cream, { align: 'center', valign: 'middle', stroke: C.ink });
+    ctx.restore();
+  }
+  if (t > 19.85) {
+    tag(t, 19.85, 212, 300, '石化中…', -0.06, 'rgba(16,22,40,0.92)', C.dim, C.dim, 22);
+  }
+  if (t > 20.15) {
+    ctx.globalAlpha = seg(t, 20.15, 20.55);
+    txt('（没有线上热更新的年代，出厂即终局）', 456, 514, 22, C.dim, { align: 'center', stroke: C.ink });
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* =======================================================================
+   镜头 5 · 2000s 自动化 CI 流水线：机械臂考官 + 红绿灯塔（22.18 – 26.76s）
+   ======================================================================= */
+function drawConveyor(t, speed = 1) {
+  R(8, 108, 206, 12, '#223154'); FR(8, 108, 206, 12, C.line);
+  R(8, 108, 206, 2, C.ice);
+  for (let i = 0; i < 8; i++) {
+    gear(20 + i * 26, 114, 4, C.grey, t * 4 * speed, 6);
+  }
+  R(24, 120, 4, 16, '#2b3c64'); R(190, 120, 4, 16, '#2b3c64');
+}
+function shot06(t) {
+  sky(t, 136); floorAt(136, C.line);
+  // 蓝图背景网格
+  g.fillStyle = 'rgba(108,160,246,0.09)';
+  for (let x = 0; x < PW; x += 16) g.fillRect(x, 20, 1, 116);
+  for (let y = 20; y < 136; y += 16) g.fillRect(0, y, PW, 1);
+  // 顶部横梁与自动机械臂考官
+  R(24, 24, 174, 5, '#2b3c64'); R(24, 24, 174, 1, C.line);
+  const scanCycle = (t - 22.18) % 1.45;
+  const armDrop = Math.sin(clamp(scanCycle / 0.8) * Math.PI) * 14;
+  // 机械臂底座与激光扫描头
+  PN(94, 29, 24, 12, '#1c2a4d', C.line, false);
+  R(104, 41, 4, 18 + armDrop, C.greyHi);
+  PN(94, 58 + armDrop, 24, 10, '#273862', C.mint, false);
+  // 薄荷青激光扫描光束
+  if (scanCycle < 0.85) {
+    g.globalAlpha = 0.25 + 0.12 * Math.sin(t * 28);
+    R(96, 68 + armDrop, 20, 38 - armDrop, C.mint);
+    g.globalAlpha = 1;
+    R(95, 72 + armDrop + (scanCycle * 26) % 24, 22, 1, '#ffffff');
+  }
+  // 右侧标志性红绿灯考官塔
+  drawRulerTower(156, 72, scanCycle > 0.65 ? 'green' : 'amber', t, 1.15);
+  // 传送带与不断通过的代码盒
+  drawConveyor(t, 1);
+  for (let k = 0; k < 3; k++) {
+    const cyc = ((t - 22.18) * 0.55 + k * 0.34) % 1;
+    const bx = Math.round(lerp(12, 198, cyc));
+    const passed = bx > 106;
+    PN(bx, 90, 22, 18, passed ? '#18363c' : '#1b294d', passed ? C.mint : PAL[k % PAL.length], false);
+    R(bx + 3, 94, 14, 2, C.cream); R(bx + 3, 98, 10, 2, C.dim);
+    if (passed) {
+      // 绿勾 PASS 章
+      R(bx + 14, 101, 2, 2, C.mint); R(bx + 16, 103, 2, 2, C.mint); R(bx + 18, 100, 2, 3, C.mint);
+    }
+  }
+}
+function shot06O(t) {
+  cpanel(48, 86, 260, 44, 'rgba(16,22,40,0.90)', C.line, false);
+  txt('CI · 自动化红绿灯考官', 178, 108, 19, C.cream, { align: 'center', valign: 'middle' });
+  const tests = Math.min(312, Math.floor(seg(t, 22.3, 24.4) * 312));
+  cpanel(520, 86, 268, 44, 'rgba(16,22,40,0.90)', C.mint, false);
+  txt(`TESTS: ${tests} / 312 ✓`, 654, 108, 19, C.mint, { mono: true, align: 'center', valign: 'middle' });
+  if (t > 23.4) {
+    tag(t, 23.4, 624, 412, 'PASS ✓', -0.05, 'rgba(16,22,40,0.92)', C.mint, C.mint, 24);
+  }
+  if (t > 24.6) {
+    ctx.globalAlpha = seg(t, 24.6, 25.0);
+    txt('写代码查代码 · 每份提交自动过关盖绿章', 448, 514, 22, C.dim, { align: 'center', stroke: C.ink });
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* =======================================================================
+   镜头 6 · 新代码盒碰塌老功能 → 朱红红灯 + 铁闸咔嚓锁门（26.76 – 31.55s）
+   ======================================================================= */
+function shot07(t) {
+  sky(t, 136); floorAt(136, t > 28.25 ? C.red : C.line);
+  const bumpT = 27.82, lockT = 28.25;
+  const locked = t >= lockT;
+  const beltSpeed = locked ? 0 : 1;
+  drawConveyor(t, beltSpeed);
+  // 线上入口大门框（右侧 x=142）
+  R(136, 44, 6, 64, '#3a4a6e'); R(198, 44, 6, 64, '#3a4a6e');
+  R(134, 40, 72, 6, '#3a4a6e'); R(134, 40, 72, 2, locked ? C.red : C.mint);
+  // 门内左侧：老功能积木塔（27.82s 被碰歪倾倒！）
+  const fall = ease(seg(t, bumpT, bumpT + 0.55));
+  for (let r = 0; r < 5; r++) {
+    const tilt = fall * (r + 1) * 3.8;
+    const drop = fall * r * 3.2;
+    const bx = Math.round(162 + tilt), by = Math.round(98 - r * 9 + drop);
+    R(bx, by, 20, 8, locked && r < 2 ? C.red : PAL[(r + 1) % PAL.length]);
+    FR(bx, by, 20, 8, 'rgba(255,255,255,0.22)');
+  }
+  // 滑上来的新代码盒 PR #409（27.82s 撞击停在门前）
+  const slide = ease(seg(t, 26.85, bumpT));
+  const boxX = Math.round(lerp(20, 108, slide) - (locked ? 8 * ease(seg(t, lockT, lockT + 0.25)) : 0));
+  PN(boxX, 88, 24, 20, locked ? '#381626' : '#1b294d', locked ? C.red : C.amber, false);
+  R(boxX + 4, 93, 14, 2, C.cream); R(boxX + 4, 98, 10, 2, locked ? C.redHi : C.amber);
+  if (t > bumpT && t < lockT + 0.25) sparks(132, 96, t, 10, C.red, 14);
+  // 红绿灯考官塔（28.15s 切亮朱红灯！）
+  drawRulerTower(78, 66, t >= 28.15 ? 'red' : 'amber', t, 1.15);
+  // 重型红白警示铁闸门（28.25s 咔嚓急降锁死！）
+  const gateP = ein(seg(t, lockT, lockT + 0.22));
+  if (gateP > 0) {
+    const gh = Math.round(62 * gateP);
+    R(142, 46, 56, gh, '#2b1e2e'); FR(142, 46, 56, gh, C.red);
+    for (let y = 50; y < 46 + gh - 4; y += 8) {
+      R(144, y, 52, 3, y % 16 === 2 ? C.red : C.amber);
+    }
+    if (gateP >= 1) {
+      // 底部黄铜大锁头
+      PN(164, 94, 12, 12, C.amber, C.lamp, false);
+      R(168, 98, 4, 4, C.ink);
+    }
+  }
+  // 全屏微红警报呼吸（克制）
+  if (locked) {
+    g.globalAlpha = (0.06 + 0.04 * Math.sin(t * 14)) * (1 - seg(t, 30.8, 31.5));
+    R(0, 0, PW, PH, C.red);
+    g.globalAlpha = 1;
+  }
+}
+function shot07O(t) {
+  if (t < 28.20) {
+    txt('老功能', 692, 198, 20, C.cream, { align: 'center', stroke: C.ink });
+    txt('PR #409', 360, 324, 18, C.amber, { mono: true, align: 'center', stroke: C.ink });
+  }
+  if (t > 28.25) {
+    tag(t, 28.25, 676, 134, 'REGRESSION!', 0.04, C.red, C.cream, '#fff5f5', 28);
+    tag(t, 28.55, 444, 404, '✗ 亮红灯 · 锁门拦截', -0.03, 'rgba(16,22,40,0.92)', C.red, C.redHi, 24);
+  }
+  if (t > 29.45) {
+    ctx.globalAlpha = seg(t, 29.45, 29.85);
+    txt('碰坏任何一块老积木，一步也别想进线上', 448, 514, 22, C.cream, { align: 'center', stroke: C.ink });
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* =======================================================================
+   镜头 7 · 旧时代经济学天平：左“写代码最贵”沉底，右“写测试先砍”翘高（31.55 – 36.09s）
+   ======================================================================= */
+function drawScaleFrame(cx, baseY, armLen, tiltRad, t, glowing = false) {
+  // 底座与星夜立柱
+  PN(cx - 26, baseY - 6, 52, 8, '#243154', glowing ? C.amber : C.lineLo, false);
+  R(cx - 4, baseY - 62, 8, 56, '#2d3f6b');
+  R(cx - 2, baseY - 62, 2, 56, glowing ? C.lamp : C.line);
+  // 支点菱形徽章
+  const px = cx, py = baseY - 62;
+  ELL(px, py, 6, 6, glowing ? C.amber : C.line);
+  ELL(px, py, 3, 3, C.night0);
+  // 倾斜横梁
+  const lx = px - Math.cos(tiltRad) * armLen, ly = py - Math.sin(tiltRad) * armLen;
+  const rx = px + Math.cos(tiltRad) * armLen, ry = py + Math.sin(tiltRad) * armLen;
+  LINE(lx, ly, rx, ry, glowing ? C.amber : C.greyHi, 3);
+  LINE(lx, ly - 1, rx, ry - 1, glowing ? C.lamp : C.cream, 1);
+  // 左右挂链与托盘
+  const drawPan = (ax, ay, col) => {
+    const panY = ay + 28;
+    LINE(ax, ay, ax - 18, panY, C.dim, 1);
+    LINE(ax, ay, ax + 18, panY, C.dim, 1);
+    R(ax - 22, panY, 44, 4, col);
+    R(ax - 18, panY + 4, 36, 2, 'rgba(0,0,0,0.35)');
+    return [ax, panY];
+  };
+  const leftPan = drawPan(lx, ly, glowing ? C.ice : C.amber);
+  const rightPan = drawPan(rx, ry, glowing ? C.amber : C.dim);
+  return { leftPan, rightPan, lx, ly, rx, ry };
+}
+function shot08(t) {
+  sky(t, 136); moon(t, 0.75); floorAt(136, C.lineLo);
+  // 缓慢左倾到沉重状态（负角度：左低右高）
+  const tilt = lerp(-0.10, -0.27, ease(seg(t, 31.65, 32.85)));
+  const sc = drawScaleFrame(112, 134, 62, tilt, t, false);
+  // 左盘（沉重下压）：厚重金砖 + 金币堆 = “写代码”
+  const [lx, ly] = sc.leftPan;
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3 - (r === 2 ? 1 : 0); c++) {
+    const bx = lx - 17 + c * 12 + (r === 2 ? 6 : 0), by = ly - 7 - r * 7;
+    R(bx, by, 11, 6, C.amber); R(bx, by, 11, 1, C.lamp); FR(bx, by, 11, 6, C.brassLo);
+  }
+  // 右盘（轻飘翘起）：一张单薄小纸单 = “写测试”
+  const [rx, ry] = sc.rightPan;
+  R(rx - 7, ry - 10, 14, 10, C.paper);
+  R(rx - 5, ry - 8, 8, 1, C.paperInk); R(rx - 5, ry - 5, 6, 1, C.paperInk);
+  // 33.15s 出现剪刀“先砍测试”
+  const cut = seg(t, 33.15, 33.75);
+  if (cut > 0) {
+    const snip = Math.abs(Math.sin(t * 10)) * 3;
+    const cx = Math.round(rx + 18 - cut * 8), cy = Math.round(ry - 14);
+    LINE(cx, cy, cx - 10, cy - 4 - snip, C.pink, 2);
+    LINE(cx, cy, cx - 10, cy + 4 + snip, C.pink, 2);
+    EL(cx + 3, cy - 3, 2, 2, C.pink); EL(cx + 3, cy + 3, 2, 2, C.pink);
+  }
+}
+function shot08O(t) {
+  txt('1970 — 2020 · 旧时代铁律', 448, 96, 22, C.dim, { align: 'center', stroke: C.ink });
+  const tilt = lerp(-0.10, -0.27, ease(seg(t, 31.65, 32.85)));
+  const ly = (134 - 62 + Math.sin(-tilt) * 62 + 28) * 4;
+  const ry = (134 - 62 - Math.sin(-tilt) * 62 + 28) * 4;
+  if (t > 32.1) {
+    ctx.globalAlpha = seg(t, 32.1, 32.45);
+    cpanel(84, ly - 154, 212, 62, 'rgba(16,22,40,0.92)', C.amber, false);
+    txt('写代码', 190, ly - 134, 24, C.amber, { align: 'center', valign: 'middle' });
+    txt('最贵 · 耗时半年', 190, ly - 106, 16, C.cream, { align: 'center', valign: 'middle' });
+    ctx.globalAlpha = 1;
+  }
+  if (t > 33.0) {
+    ctx.globalAlpha = seg(t, 33.0, 33.35);
+    cpanel(598, ry - 148, 208, 62, 'rgba(16,22,40,0.92)', C.pink, false);
+    txt('写测试', 702, ry - 128, 24, C.pink, { align: 'center', valign: 'middle' });
+    txt('✂ 赶工先砍', 702, ry - 100, 16, C.cream, { align: 'center', valign: 'middle' });
+    ctx.globalAlpha = 1;
+  }
+  if (t > 34.1) {
+    ctx.globalAlpha = seg(t, 34.1, 34.5);
+    txt('测试常年沦为“有空再补”的二等公民', 448, 514, 22, C.dim, { align: 'center', stroke: C.ink });
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* =======================================================================
+   镜头 8 · 2026 年星光闪耀，旧经济学公式在空中翻转倒置（36.09 – 40.29s）
+   ======================================================================= */
+function shot09(t) {
+  sky(t, 136); floorAt(136, C.lav);
+  // 旋转星轨光环
+  const cx = 114, cy = 82;
+  g.globalAlpha = 0.22;
+  EL(cx, cy, 74, 34, C.lav); EL(cx, cy, 52, 22, C.amber);
+  g.globalAlpha = 1;
+  // 飞舞星光粒子
+  for (let i = 0; i < 20; i++) {
+    const ang = i / 20 * Math.PI * 2 + t * 0.9;
+    const rad = 42 + Math.sin(t * 2.2 + i) * 26;
+    const px = Math.round(cx + Math.cos(ang) * rad), py = Math.round(cy + Math.sin(ang) * rad * 0.48);
+    R(px, py, i % 3 === 0 ? 2 : 1, i % 3 === 0 ? 2 : 1, i % 2 ? C.amber : C.mint);
+  }
+  // 空中翻转的经济学公式板（37.15–37.85s 垂直翻转倒置！）
+  const flipP = ease(seg(t, 37.15, 37.85));
+  const sy = Math.max(0.08, Math.abs(Math.cos(flipP * Math.PI)));
+  const flipped = flipP >= 0.5;
+  const bh = Math.round(44 * sy);
+  const by = Math.round(cy - bh / 2);
+  PN(36, by, 156, bh, flipped ? '#18244a' : '#141a30', flipped ? C.amber : C.lineLo, true);
+  if (bh > 12) {
+    R(38, by + 2, 152, 2, flipped ? C.lamp : C.line);
+  }
+  // 翻转瞬间的星辉闪光冲击波
+  if (t > 37.45 && t < 38.15) {
+    const a = seg(t, 37.45, 38.15);
+    g.globalAlpha = (1 - a) * 0.7;
+    EL(cx, cy, 20 + a * 68, 10 + a * 34, C.lamp, 0, Math.PI * 2, 2);
+    g.globalAlpha = 1;
+  }
+}
+function shot09O(t) {
+  // 顶部年份从 1975 跃升至 2026
+  const yr = 1975 + Math.round(ease(seg(t, 36.12, 36.75)) * 51);
+  const yp = pop(t, 36.22, 0.18);
+  ctx.save(); ctx.translate(456, 134); ctx.scale(0.75 + 0.25 * yp, 0.75 + 0.25 * yp);
+  txt(String(yr), 0, 0, 56, yr >= 2026 ? C.amber : C.dim, { mono: true, align: 'center', valign: 'middle', stroke: C.ink });
+  ctx.restore();
+  // 卡片内 1× 原生公式（同步翻转压缩）
+  const flipP = ease(seg(t, 37.15, 37.85));
+  const sy = Math.abs(Math.cos(flipP * Math.PI));
+  const flipped = flipP >= 0.5;
+  if (sy > 0.18) {
+    ctx.save(); ctx.translate(456, 328); ctx.scale(1, sy);
+    if (!flipped) {
+      txt('写代码成本   ≫   验收成本', 0, 0, 32, C.dim, { align: 'center', valign: 'middle' });
+    } else {
+      txt('验收标尺价值  ≫  写代码成本', 0, 0, 32, C.amber, { align: 'center', valign: 'middle', stroke: C.ink });
+    }
+    ctx.restore();
+  }
+  if (t > 37.85) {
+    tag(t, 37.85, 456, 444, '⇅ 彻底翻天！', -0.03, 'rgba(16,22,40,0.92)', C.mint, C.mint, 26);
+  }
+  if (t > 38.45) {
+    ctx.globalAlpha = seg(t, 38.45, 38.85);
+    txt('半个世纪的软件成本结构，一夜改写', 456, 514, 22, C.cream, { align: 'center', stroke: C.ink });
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* =======================================================================
+   镜头 9 · 发光 AI 魔方喷泉吐出代码砖小山 + 价格牌归零 ≈ $0（40.29 – 44.51s）
+   ======================================================================= */
+const AI_BRICKS = [];
+for (let i = 0; i < 64; i++) {
+  const row = Math.floor(i / 8), colIdx = i % 8;
+  const spread = 8 - Math.floor(row * 0.7);
+  const bx = 148 + (colIdx - spread / 2) * 11 + (row % 2) * 5;
+  const by = 128 - row * 6;
+  if (Math.abs(bx - 148) <= 46 - row * 4.2) {
+    AI_BRICKS.push({ x: bx, y: by, t0: 40.42 + i * 0.032, col: PAL[i % PAL.length] });
+  }
+}
+function shot10(t) {
+  sky(t, 136); floorAt(136, C.lav);
+  // 左侧悬空发光 AI 魔方
+  const cx = 54, cy = Math.round(54 + Math.sin(t * 4) * 3);
+  g.globalAlpha = 0.22 + 0.1 * Math.sin(t * 6);
+  ELL(cx, cy, 24, 24, C.lav);
+  g.globalAlpha = 1;
+  PN(cx - 14, cy - 14, 28, 28, '#281f54', C.lav, false);
+  FR(cx - 10, cy - 10, 20, 20, C.amber);
+  R(cx - 5, cy - 5, 10, 10, C.mint);
+  R(cx - 2, cy - 2, 4, 4, '#ffffff');
+  // 喷泉般飞向右侧代码小山的像素砖块
+  for (const b of AI_BRICKS) {
+    const p = seg(t, b.t0, b.t0 + 0.42);
+    if (p <= 0) continue;
+    const e = ease(p);
+    const x = lerp(cx + 12, b.x, e);
+    const y = lerp(cy - 6, b.y, e) - Math.sin(p * Math.PI) * 32;
+    R(x, y, 10, 5, b.col);
+    R(x, y, 10, 1, 'rgba(255,255,255,0.35)');
+  }
+  // 价格牌板（左下角 x=18..88, y=90..128）
+  const free = t >= 41.65;
+  PN(16, 92, 74, 34, '#141a30', free ? C.mint : C.amber, true);
+  R(18, 94, 70, 5, free ? C.mint : C.amber);
+  if (free && t < 42.3) sparks(54, 108, t, 8, C.mint, 16);
+}
+function shot10O(t) {
+  txt('AI 魔方', 216, 118, 20, C.lav, { align: 'center', stroke: C.ink });
+  // 代码行数狂飙至 1,000+ 行
+  const loc = Math.min(1024, Math.floor(ease(seg(t, 40.42, 42.0)) * 1024));
+  cpanel(468, 92, 260, 46, 'rgba(16,22,40,0.90)', C.amber, false);
+  txt('代码砖: ' + loc.toLocaleString('en-US') + ' 行', 598, 115, 22, C.amber, { mono: true, align: 'center', valign: 'middle' });
+  // 价格牌从 $50,000 一路跌停至 ≈ $0
+  const dp = ease(seg(t, 40.5, 41.65));
+  const priceStr = dp >= 0.99 ? '≈ $0' : '$' + Math.round(50000 * Math.pow(1 - dp, 3)).toLocaleString('en-US');
+  txt('写代码价格', 212, 398, 16, C.dim, { align: 'center' });
+  txt(priceStr, 212, 444, 34, dp >= 0.99 ? C.mint : C.amber, { mono: true, align: 'center', valign: 'middle' });
+  if (t > 41.85) {
+    tag(t, 41.85, 212, 336, '几乎免费！', -0.05, 'rgba(16,22,40,0.92)', C.mint, C.mint, 24);
+  }
+  if (t > 42.55) {
+    ctx.globalAlpha = seg(t, 42.55, 42.95);
+    txt('几十秒吐出一座亮晶晶的代码砖小山', 540, 514, 22, C.dim, { align: 'center', stroke: C.ink });
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* =======================================================================
+   镜头 10 · 喜剧画面：AI 修好东墙，转身尾巴啪地撞塌西墙（44.51 – 49.63s）
+   ======================================================================= */
+function shot11(t) {
+  sky(t, 136); floorAt(136, C.lineLo);
+  const fixed = t >= 45.65;
+  const hitT = 46.22;
+  const hit = t >= hitT;
+  // 西墙（左 x=22..56, y=54..136）——46.22s 被尾巴撞出巨大缺口！
+  for (let r = 0; r < 10; r++) for (let c = 0; c < 3; c++) {
+    const hole = hit && (r >= 2 && r <= 7 && (c >= 1 || (r >= 3 && r <= 6)));
+    const bx = 22 + c * 11, by = 128 - r * 8;
+    if (hole) {
+      // 飞散落地的碎砖
+      const tau = clamp((t - hitT) / 0.55);
+      const fx = bx - 8 - hash(r * 7 + c) * 20 * tau;
+      const fy = Math.min(130, by + tau * tau * 68);
+      R(fx, fy, 9, 6, '#5c6b8c');
+      continue;
+    }
+    R(bx, by, 10, 7, '#6ca0f6'); R(bx, by, 10, 1, '#9fd6ff');
+  }
+  // 留悬念的小喜剧彩蛋：47.85s 西墙边缘最后一块砖“嗒”地掉下来！
+  if (hit) {
+    const lateDrop = ease(seg(t, 47.85, 48.25));
+    R(44, Math.round(lerp(64, 130, lateDrop)), 10, 7, '#6ca0f6');
+  }
+  // 东墙（右 x=162..196, y=54..136）——被 AI 修得漂漂亮亮！
+  for (let r = 0; r < 10; r++) for (let c = 0; c < 3; c++) {
+    const wasCrack = (r >= 3 && r <= 5 && c === 0);
+    const bx = 162 + c * 11, by = 128 - r * 8;
+    if (wasCrack && !fixed) {
+      if (r === 4) R(bx + 2, by + 2, 6, 3, '#141a30');
+      continue;
+    }
+    R(bx, by, 10, 7, wasCrack ? C.mint : '#7dc4f6');
+    R(bx, by, 10, 1, wasCrack ? '#ffffff' : '#dce6fa');
+  }
+  if (fixed && t < 46.2) sparks(164, 96, t, 8, C.mint, 12);
+  // AI 机器人（44.5–45.75s 在东墙敲锤，45.85–46.35s 得意转身甩尾巴撞塌西墙！）
+  const turn = ease(seg(t, 45.85, 46.30));
+  const rx = Math.round(lerp(144, 104, turn));
+  const ry = 136;
+  // 长长的能量线尾巴：转身时向左猛甩直击西墙 x=52！
+  const tailTipX = Math.round(lerp(rx - 18, 48, ease(seg(t, 45.95, 46.22))));
+  const tailTipY = Math.round(lerp(122, 92, ease(seg(t, 45.95, 46.22))) + Math.sin(t * 7) * 2);
+  LINE(rx - 4, ry - 8, (rx + tailTipX) / 2, 114, C.lav, 2);
+  LINE((rx + tailTipX) / 2, 114, tailTipX, tailTipY, C.amber, 2);
+  ELL(tailTipX, tailTipY, 3, 3, C.amber);
+  if (t > hitT && t < hitT + 0.45) sparks(54, 92, t, 14, C.red, 20);
+  // AI 本体（停顿期间一脸得意无辜 ^ ^ 表情！）
+  miniAI(rx, ry, t, {
+    hammer: t < 45.75,
+    happy: t >= 46.35,
+    hat: true,
+    still: t >= 46.5,
+  });
+}
+function shot11O(t) {
+  txt('西墙', 152, 178, 24, t >= 46.22 ? C.redHi : C.cream, { align: 'center', stroke: C.ink });
+  txt('东墙', 716, 178, 24, t >= 45.65 ? C.mint : C.cream, { align: 'center', stroke: C.ink });
+  if (t > 45.65) {
+    tag(t, 45.65, 716, 252, '✓ 东墙修好！', 0.04, 'rgba(16,22,40,0.92)', C.mint, C.mint, 22);
+  }
+  if (t > 46.22 && t < 47.2) {
+    const p = pop(t, 46.22, 0.14);
+    ctx.save(); ctx.translate(278, 344); ctx.rotate(-0.1); ctx.scale(0.6 + 0.4 * p, 0.6 + 0.4 * p);
+    txt('啪！', 0, 0, 48, C.amber, { align: 'center', valign: 'middle', stroke: C.ink });
+    ctx.restore();
+  }
+  if (t > 46.45) {
+    tag(t, 46.45, 224, 252, '✗ 西墙撞塌了', -0.05, 'rgba(16,22,40,0.92)', C.red, C.redHi, 22);
+  }
+  if (t > 47.15) {
+    const p = pop(t, 47.15, 0.14);
+    ctx.save(); ctx.translate(418, 372); ctx.scale(0.6 + 0.4 * p, 0.6 + 0.4 * p);
+    cpanel(-110, -24, 220, 48, C.paper, C.lav, false);
+    txt('“全部搞定啦！”', 0, 0, 20, C.paperInk, { align: 'center', valign: 'middle' });
+    ctx.restore();
+  }
+  if (t > 47.85) {
+    ctx.globalAlpha = seg(t, 47.85, 48.25);
+    txt('（没有测试兜底，它永远不知道自己撞塌了西墙）', 448, 514, 21, C.dim, { align: 'center', stroke: C.ink });
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* =======================================================================
+   镜头 11 · 全幕高潮！巨型星辉像素天平轰然倒转（49.63 – 54.47s）
+   ======================================================================= */
+function shot12(t) {
+  sky(t, 136); moon(t, 0.85); floorAt(136, C.amber);
+  // 倒转高潮背光：星光放射光芒
+  const invertP = ease(seg(t, 50.45, 51.15));
+  const slamDone = t >= 51.05;
+  if (invertP > 0.1) {
+    g.globalAlpha = invertP * 0.14;
+    ELL(114, 90, 96, 56, C.amber);
+    ELL(164, 114, 46, 30, C.mint);
+    g.globalAlpha = 1;
+  }
+  // 巨型星辉天平：从左倾 -0.22 轰然反转为右倾 +0.30（右盘标尺沉重压底！）
+  const bounce = slamDone ? Math.sin((t - 51.05) * 14) * 0.03 * Math.exp(-(t - 51.05) * 3.8) : 0;
+  const tilt = lerp(-0.22, 0.30, invertP) + bounce;
+  const sc = drawScaleFrame(112, 134, 68, tilt, t, true);
+  // 左盘（高高翘起）：堆积如山的代码砖轻如羽毛飘浮在空中！
+  const [lx, ly] = sc.leftPan;
+  for (let i = 0; i < 16; i++) {
+    const row = Math.floor(i / 4), c = i % 4;
+    const floatLift = invertP * (6 + row * 4 + Math.sin(t * 3.2 + i * 1.1) * 3.5);
+    const driftX = invertP * Math.sin(t * 1.8 + i * 2.3) * 4;
+    const bx = Math.round(lx - 18 + c * 9 + driftX);
+    const by = Math.round(ly - 6 - row * 5 - floatLift);
+    g.globalAlpha = 0.72 + 0.25 * (1 - invertP * 0.4);
+    R(bx, by, 8, 4, PAL[i % PAL.length]);
+    R(bx, by, 8, 1, '#ffffff');
+  }
+  g.globalAlpha = 1;
+  // 右盘（沉沉压到底部）：闪耀琥珀金与薄荷青光泽的「红绿灯验收标尺」！
+  const [rx, ry] = sc.rightPan;
+  const dropIn = ease(seg(t, 50.05, 50.65));
+  const rulerY = Math.round(lerp(24, ry - 20, dropIn));
+  if (dropIn > 0) {
+    g.globalAlpha = 0.28 + 0.12 * Math.sin(t * 4);
+    ELL(rx, rulerY, 26, 26, C.amber);
+    g.globalAlpha = 1;
+    drawRulerTower(rx, rulerY, 'all', t, 1.05);
+  }
+  // 51.05s 压底冲击波与星光迸发
+  if (t > 51.05 && t < 52.1) {
+    const a = seg(t, 51.05, 52.1);
+    g.globalAlpha = (1 - a) * 0.75;
+    EL(rx, ry, 10 + a * 58, 4 + a * 18, C.lamp, 0, Math.PI * 2, 2);
+    g.globalAlpha = 1;
+  }
+}
+function shot12O(t) {
+  if (t > 49.85) {
+    const p = pop(t, 49.85, 0.16);
+    ctx.save(); ctx.translate(448, 102); ctx.scale(0.8 + 0.2 * p, 0.8 + 0.2 * p);
+    cpanel(-176, -24, 352, 48, 'rgba(16,22,40,0.90)', C.amber, false);
+    txt('软件经济学 · 彻底倒转', 0, 0, 24, C.amber, { align: 'center', valign: 'middle' });
+    ctx.restore();
+  }
+  if (t > 50.65) {
+    ctx.globalAlpha = seg(t, 50.65, 51.05);
+    cpanel(68, 356, 224, 62, 'rgba(16,22,40,0.88)', C.ice, false);
+    txt('代码砖块', 180, 376, 22, C.cream, { align: 'center', valign: 'middle' });
+    txt('轻如羽毛 ↑', 180, 404, 18, C.ice, { align: 'center', valign: 'middle' });
+    ctx.globalAlpha = 1;
+  }
+  if (t > 51.10) {
+    const p = pop(t, 51.10, 0.16);
+    ctx.save(); ctx.translate(716, 250); ctx.scale(0.65 + 0.35 * p, 0.65 + 0.35 * p);
+    cpanel(-118, -36, 236, 72, 'rgba(16,22,40,0.92)', C.amber, false);
+    txt('红绿灯验收标尺', 0, -12, 22, C.amber, { align: 'center', valign: 'middle' });
+    txt('★ 全场最贵 ↓', 0, 18, 20, C.mint, { align: 'center', valign: 'middle' });
+    ctx.restore();
+  }
+}
+
+/* =======================================================================
+   镜头 12 · AI 军团撞红→自修→再考→全绿 + 0.65s Gibberlink 彩蛋（54.47 – 59.53s）
+   ======================================================================= */
+const GIB = ['⟪♪⟫', 'ΨΔΨ', '0110', '♪♪♪', '0x3F', 'ΞΩΞ', '█▒░', '⇄⇄'];
+const inGibWin = t => t >= 56.26 && t <= 57.03;
+
+function shot13(t) {
+  sky(t, 136); floorAt(136, C.mint);
+  // 优雅的闭环轨道（左侧 AI 军团 ↔ 右侧红绿灯考官）
+  EL(112, 82, 66, 36, '#2a3d68', 0, Math.PI * 2, 3);
+  EL(112, 82, 66, 36, t >= 55.8 ? C.mint : C.line, 0, Math.PI * 2, 1);
+  // 左侧 3 个协作 AI 小分队
+  miniAI(36, 78, t, { col: C.lav, happy: t >= 55.9 });
+  miniAI(52, 98, t + 0.3, { col: C.ice, happy: t >= 55.9 });
+  miniAI(36, 114, t + 0.6, { col: C.pink, happy: t >= 55.9 });
+  // 右侧冷酷而精准的红绿灯考官门
+  const phase = t < 55.35 ? 'red' : (t < 55.82 ? 'amber' : 'green');
+  drawRulerTower(176, 82, phase, t, 1.25);
+  // 轨道上奔跑的代码测试包
+  const ang = (t - 54.47) * 3.8;
+  for (let k = 0; k < 3; k++) {
+    const a = ang + k * 2.09;
+    const px = Math.round(112 + Math.cos(a) * 66), py = Math.round(82 + Math.sin(a) * 36);
+    const col = phase === 'red' ? C.red : phase === 'amber' ? C.amber : C.mint;
+    PN(px - 6, py - 4, 12, 8, '#141a30', col, false);
+    R(px - 3, py - 1, 6, 2, col);
+  }
+  // 撞红火花（54.9–55.35s）
+  if (t > 54.95 && t < 55.38) sparks(164, 72, t, 10, C.red, 14);
+  // 全绿达成排灯（下方 4 颗同步亮绿）
+  for (let i = 0; i < 4; i++) {
+    const lit = t >= 55.80 + i * 0.08;
+    R(84 + i * 16, 122, 10, 6, lit ? C.mint : '#20304d');
+    if (lit) R(86 + i * 16, 123, 6, 2, '#ffffff');
+  }
+  // 56.32–56.97s Gibberlink 彩蛋独立弹窗（完全居中，遮罩底图防杂乱）
+  const gp = win(t, 56.3195, 56.9656, 0.05, 0.07);
+  if (gp > 0) {
+    g.globalAlpha = gp * 0.65; R(0, 0, PW, PH, C.night0); g.globalAlpha = gp;
+    PN(26, 26, 174, 96, '#141a30', C.amber, true);
+    FR(30, 30, 166, 88, C.line);
+    const k = Math.floor(t * 24);
+    for (const [bx, col, dir] of [[52, C.ice, 1], [174, C.pink, -1]]) {
+      R(bx - 8, 66, 16, 12, col); R(bx - 6, 69, 12, 5, '#141a30');
+      R(bx - 4 + (k % 3), 71, 2, 2, C.amber); R(bx + 2 - (k % 2), 71, 2, 2, C.amber);
+      R(bx - 1, 61, 2, 5, col); R(bx - 6, 78, 12, 10, col);
+      R(bx - 18, 42, 36, 16, C.paper);
+      R(bx + dir * 7 - 1, 58, 3, 3, '#141a30');
+    }
+    // 中央双色音频声波
+    for (let i = 0; i < 36; i++) {
+      const hh = 2 + Math.abs(Math.sin(i * 0.72 + t * 32)) * 16;
+      g.fillStyle = i % 2 ? C.amber : C.mint;
+      g.fillRect(78 + i * 2, 76 - Math.round(hh / 2), 1, Math.round(hh));
+    }
+    g.globalAlpha = 1;
+  }
+}
+function shot13O(t) {
+  // Gibberlink 窗口期间自动隐藏同区全部浮动标签，绝对不叠字！
+  if (inGibWin(t)) {
+    const k = Math.floor(t * 24);
+    txt(GIB[k % GIB.length], 208, 198, 24, C.paperInk, { mono: true, align: 'center', valign: 'middle' });
+    txt(GIB[(k + 3) % GIB.length], 696, 198, 24, C.paperInk, { mono: true, align: 'center', valign: 'middle' });
+    txt('GIBBERLINK', 452, 174, 38, C.amber, { mono: true, align: 'center', stroke: C.ink });
+    txt('AI ⇄ 考官 自动高频自检', 452, 412, 24, C.mint, { align: 'center', stroke: C.ink });
+    return;
+  }
+  // 非彩蛋时段：清晰分区展示循环节点
+  if (t > 54.6 && t < 56.26) {
+    txt('AI 军团', 164, 218, 22, C.lav, { align: 'center', stroke: C.ink });
+    txt('红绿灯考官', 704, 154, 22, C.amber, { align: 'center', stroke: C.ink });
+  }
+  if (t > 55.0 && t < 55.72) {
+    tag(t, 55.0, 448, 164, '撞红 → 自动返工', -0.03, 'rgba(16,22,40,0.92)', C.red, C.redHi, 22);
+  }
+  if (t > 55.82 && t < 56.26) {
+    tag(t, 55.82, 448, 164, '再考 → 全绿!', 0.03, 'rgba(16,22,40,0.92)', C.mint, C.mint, 24);
+  }
+  if (t > 57.05) {
+    tag(t, 57.05, 448, 152, 'ALL GREEN! ✓', 0.02, 'rgba(16,22,40,0.92)', C.mint, C.mint, 32);
+    ctx.globalAlpha = seg(t, 57.3, 57.7);
+    txt('撞红 → 自修 → 再考 → 全绿再交卷', 448, 514, 22, C.cream, { align: 'center', stroke: C.ink });
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* =======================================================================
+   镜头 13 · 下层机器死守一排绿灯，上层创作者把关审美与手感（59.53 – 63.99s）
+   ======================================================================= */
+function shot14(t) {
+  sky(t, 136); floorAt(136, C.mint);
+  // 下层：全自动机器守护层（y=98..134）——12 颗稳定齐亮的薄荷青绿灯！
+  PN(14, 98, 198, 36, '#101b36', C.mint, true);
+  R(14, 98, 198, 3, C.mint);
+  for (let i = 0; i < 12; i++) {
+    const lx = 24 + i * 15;
+    const pulse = 0.72 + 0.28 * Math.sin(t * 4 + i * 0.5);
+    g.globalAlpha = pulse;
+    R(lx, 108, 9, 8, C.mint);
+    R(lx + 2, 110, 4, 2, '#ffffff');
+    g.globalAlpha = 1;
+    R(lx + 1, 120, 7, 2, C.lineLo);
+  }
+  gear(26, 128, 4, C.line, t * 2.2, 6);
+  gear(198, 128, 4, C.line, -t * 2.2, 6);
+  // 上层：温暖星光个人工作室（y=24..92）
+  PN(18, 26, 190, 66, 'rgba(24,32,62,0.86)', C.amber, true);
+  // 暖色台灯与柔光
+  R(30, 34, 16, 4, C.amber); R(37, 38, 2, 16, C.brassLo);
+  g.globalAlpha = 0.14; ELL(44, 52, 28, 20, C.lamp); g.globalAlpha = 1;
+  // 中央作品画板（像素UI/画作）
+  PN(62, 34, 62, 46, '#141a30', C.line, false);
+  R(66, 38, 54, 8, '#263864');
+  R(68, 50, 24, 24, C.pink); R(96, 50, 22, 10, C.mint); R(96, 64, 22, 10, C.amber);
+  // 右侧：戴耳机的创作者举着放大镜 + 东京星夜色卡
+  const cx = 160, cy = 86;
+  // 身体与温暖针织衣
+  R(cx - 10, cy - 22, 20, 22, C.lav);
+  R(cx - 7, cy - 36, 14, 14, '#f3d2b4');
+  R(cx - 8, cy - 39, 16, 5, '#2b3254');
+  // 时尚头戴式耳机
+  R(cx - 10, cy - 33, 3, 8, C.pink); R(cx + 7, cy - 33, 3, 8, C.pink);
+  EL(cx, cy - 35, 9, 6, C.pink, Math.PI, Math.PI * 2, 2);
+  // 微笑像素眼
+  R(cx - 4, cy - 30, 2, 1, C.ink); R(cx + 2, cy - 30, 2, 1, C.ink);
+  R(cx - 2, cy - 26, 4, 1, '#b8685c');
+  // 左手举起发光放大镜（轻轻扫过画板）
+  const mx = Math.round(118 + Math.sin(t * 2.2) * 8), my = Math.round(56 + Math.cos(t * 2.6) * 4);
+  LINE(cx - 10, cy - 16, mx + 6, my + 6, C.amber, 2);
+  EL(mx, my, 9, 9, C.amber, 0, Math.PI * 2, 2);
+  g.globalAlpha = 0.25; ELL(mx, my, 7, 7, C.ice); g.globalAlpha = 1;
+  // 右手展开的色卡扇面
+  const swCols = [C.pink, C.amber, C.mint, C.lav, C.line];
+  swCols.forEach((sc, i) => {
+    R(cx + 12 + i * 5, cy - 24 + i * 2, 6, 16, sc);
+    FR(cx + 12 + i * 5, cy - 24 + i * 2, 6, 16, C.cream);
+  });
+}
+function shot14O(t) {
+  if (t > 59.75) {
+    ctx.globalAlpha = seg(t, 59.75, 60.15);
+    cpanel(68, 492, 420, 40, 'rgba(16,22,40,0.92)', C.mint, false);
+    txt('机器死守 · 机械对错 100% GREEN', 278, 512, 19, C.mint, { align: 'center', valign: 'middle' });
+    ctx.globalAlpha = 1;
+  }
+  if (t > 60.75) {
+    tag(t, 60.75, 456, 86, '人类把关 · 审美与手感', -0.02, 'rgba(16,22,40,0.92)', C.amber, C.amber, 24);
+  }
+  if (t > 62.15) {
+    ctx.globalAlpha = seg(t, 62.15, 62.55);
+    txt('把确定性交给尺子，把灵魂留给自己', 640, 512, 19, C.cream, { align: 'center', valign: 'middle', stroke: C.ink });
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* =======================================================================
+   镜头 14 · 胶带飞蛾与红绿灯标尺入箱 5 / 5 · FULL!（63.99 – 68.78s）
+   ======================================================================= */
+const TB = { x: 30, y: 60, w: 170, h: 68 };
+const slotX = i => TB.x + 8 + i * 31;
+
+/** 绘制第 5 件法器：胶带飞蛾 + 红绿灯标尺徽章 */
+function drawRelic5(cx, cy, s, t) {
+  const u = s;
+  // 背后暖纸小底卡 + 斜贴胶带烤焦飞蛾
+  const cw = Math.round(24 * u), ch = Math.round(16 * u);
+  R(cx - cw / 2 - Math.round(4 * u), cy - ch / 2 + Math.round(2 * u), cw, ch, C.paper);
+  FR(cx - cw / 2 - Math.round(4 * u), cy - ch / 2 + Math.round(2 * u), cw, ch, C.amber);
+  drawMoth(Math.round(cx - 4 * u), Math.round(cy + 2 * u), Math.max(1, Math.round(u)), true);
+  drawTape(Math.round(cx - 4 * u), Math.round(cy + 2 * u), Math.round(16 * u), 1);
+  // 右侧并立迷你红绿灯标尺
+  drawRulerTower(Math.round(cx + 8 * u), Math.round(cy), 'all', t, 0.58 * u);
+}
+
+function shot15(t) {
+  sky(t, 136); moon(t, 0.65); floorAt(136, C.amber);
+  const lockT = 65.40;
+  const full = t >= lockT;
+
+  // 全箱 5/5 金边满载微光底晕
+  if (full) {
+    const glow = 0.20 + 0.10 * Math.sin(t * 4);
+    g.globalAlpha = glow;
+    ELL(TB.x + TB.w / 2, TB.y + TB.h / 2, TB.w * 0.62, TB.h * 0.72, C.amber);
+    g.globalAlpha = 1;
+  }
+
+  // 透明 5 格工具箱主体（与前几幕统一形制）
+  g.fillStyle = full ? 'rgba(240,192,108,0.12)' : 'rgba(125,196,246,0.10)';
+  g.fillRect(TB.x, TB.y, TB.w, TB.h);
+  FR(TB.x, TB.y, TB.w, TB.h, full ? C.amber : C.greyHi);
+  FR(TB.x + 1, TB.y + 1, TB.w - 2, TB.h - 2, full ? C.lamp : 'rgba(220,230,250,0.35)');
+  // 提手
+  R(TB.x + TB.w / 2 - 20, TB.y - 8, 40, 8, full ? C.amber : C.greyHi);
+  R(TB.x + TB.w / 2 - 16, TB.y - 5, 32, 5, C.night0);
+  // 透明翻盖合拢动画
+  const lid = 1 - ease(seg(t, lockT - 0.08, lockT + 0.16));
+  if (lid > 0.02) {
+    g.globalAlpha = 0.75;
+    R(TB.x - 2, TB.y - 10 * lid, TB.w + 4, 10 * lid, 'rgba(159,214,255,0.38)');
+    g.globalAlpha = 1;
+  }
+
+  // 5 个格子底槽与点亮背景
+  const slotCols = [C.amber, C.ice, C.greyHi, C.mint, C.amber];
+  for (let i = 0; i < 5; i++) {
+    const sx = slotX(i);
+    const lit = i < 4 || full;
+    R(sx, TB.y + 10, 27, 46, 'rgba(15,21,41,0.62)');
+    if (lit) {
+      g.globalAlpha = 0.22 + 0.09 * Math.sin(t * 2.6 + i * 0.7);
+      R(sx + 1, TB.y + 11, 25, 44, slotCols[i]);
+      g.globalAlpha = 1;
+    }
+    FR(sx, TB.y + 10, 27, 46, full ? C.amber : (lit ? C.greyHi : 'rgba(220,230,250,0.3)'));
+  }
+
+  // 第 1 格：红笔与闪电折叠桌（第一幕 git worktree）
+  const s0 = slotX(0);
+  R(s0 + 5, TB.y + 28, 17, 3, C.amber);
+  R(s0 + 6, TB.y + 31, 2, 12, C.brassLo); R(s0 + 19, TB.y + 31, 2, 12, C.brassLo);
+  R(s0 + 12, TB.y + 18, 2, 5, C.lamp); R(s0 + 14, TB.y + 20, 2, 4, C.lamp); R(s0 + 12, TB.y + 22, 2, 4, C.lamp);
+  R(s0 + 6, TB.y + 24, 6, 2, C.pink);
+
+  // 第 2 格：粉笔圈与蓝色小鲸鱼集装箱（第二幕 Docker）
+  const s1 = slotX(1);
+  EL(s1 + 13, TB.y + 42, 9, 4, C.paper);
+  R(s1 + 4, TB.y + 24, 19, 11, C.sea); FR(s1 + 4, TB.y + 24, 19, 11, '#9fd6ff');
+  R(s1 + 8, TB.y + 28, 9, 4, '#eaf6ff'); R(s1 + 17, TB.y + 27, 2, 2, '#eaf6ff'); R(s1 + 10, TB.y + 29, 1, 1, C.sea);
+
+  // 第 3 格：11 lines 灰砖与黄金锁链（第三幕 left-pad）
+  const s2 = slotX(2);
+  R(s2 + 6, TB.y + 31, 15, 9, C.grey); R(s2 + 6, TB.y + 31, 15, 2, C.greyHi); FR(s2 + 6, TB.y + 31, 15, 9, C.greyLo);
+  for (let k = 0; k < 5; k++) R(s2 + 4 + k * 4, TB.y + 25, 3, 2, k % 2 ? C.amber : C.brassLo);
+  R(s2 + 11, TB.y + 21, 5, 5, C.amber); R(s2 + 12, TB.y + 19, 3, 2, C.lamp); R(s2 + 13, TB.y + 23, 1, 2, C.ink);
+
+  // 第 4 格：传菜铃与发光 USB-C 插头（第四幕 API / MCP）
+  const s3 = slotX(3);
+  ELL(s3 + 13, TB.y + 27, 7, 5, C.amber); R(s3 + 6, TB.y + 28, 15, 3, C.brassLo); R(s3 + 12, TB.y + 20, 3, 2, C.lamp);
+  R(s3 + 8, TB.y + 36, 11, 6, C.mint); FR(s3 + 8, TB.y + 36, 11, 6, '#eaf6ff');
+  R(s3 + 11, TB.y + 38, 5, 2, C.night0); R(s3 + 12, TB.y + 42, 3, 5, C.ice);
+
+  // 第 5 格：胶带飞蛾与红绿灯标尺飞入落定！
+  const fl = ease(seg(t, 64.70, lockT));
+  const sc = lerp(1.35, 0.72, ease(seg(t, 64.10, lockT)));
+  const s4cx = slotX(4) + 13, s4cy = TB.y + 33;
+  const rx = lerp(114, s4cx, fl);
+  const ry = lerp(34, s4cy, fl) - Math.sin(fl * Math.PI) * 16;
+  // 飞行拖尾星光
+  if (fl > 0 && fl < 1) {
+    for (let k = 0; k < 5; k++) {
+      const u = clamp(fl - k * 0.04);
+      g.globalAlpha = 0.45 - k * 0.08;
+      ELL(lerp(114, s4cx, u), lerp(34, s4cy, u) - Math.sin(u * Math.PI) * 16, 6, 4, k % 2 ? C.amber : C.mint);
+    }
+    g.globalAlpha = 1;
+  }
+  if (t > 63.98) {
+    if (!full) {
+      g.globalAlpha = 0.25 + 0.12 * Math.sin(t * 4);
+      ELL(Math.round(rx), Math.round(ry), Math.round(22 * sc), Math.round(14 * sc), C.lamp);
+      g.globalAlpha = 1;
+    }
+    drawRelic5(Math.round(rx), Math.round(ry), sc, t);
+  }
+
+  // 全箱金边扫光 + 满载星光礼花（65.40s+）
+  if (full) {
+    const perim = ((t - lockT) * 120) % (TB.w * 2 + TB.h * 2);
+    const drawSparkDot = pos => {
+      let sx = TB.x, sy = TB.y;
+      if (pos < TB.w) { sx = TB.x + pos; sy = TB.y; }
+      else if (pos < TB.w + TB.h) { sx = TB.x + TB.w; sy = TB.y + (pos - TB.w); }
+      else if (pos < TB.w * 2 + TB.h) { sx = TB.x + TB.w - (pos - TB.w - TB.h); sy = TB.y + TB.h; }
+      else { sx = TB.x; sy = TB.y + TB.h - (pos - TB.w * 2 - TB.h); }
+      R(sx - 1, sy - 1, 3, 3, '#ffffff');
+    };
+    drawSparkDot(perim);
+    drawSparkDot((perim + TB.w + TB.h) % (TB.w * 2 + TB.h * 2));
+
+    const a = seg(t, lockT, lockT + 1.15);
+    if (a < 1) {
+      for (let k = 0; k < 18; k++) {
+        const ang = k / 18 * Math.PI * 2, d = 16 + a * 64;
+        const px = Math.round(TB.x + TB.w / 2 + Math.cos(ang) * d);
+        const py = Math.round(TB.y + TB.h / 2 + Math.sin(ang) * d * 0.65);
+        g.globalAlpha = 1 - a;
+        g.fillStyle = k % 3 === 0 ? C.amber : k % 3 === 1 ? C.mint : C.cream;
+        g.fillRect(px, py, 2, 2);
+        g.fillRect(px - 1, py + 1, 4, 1); g.fillRect(px, py - 1, 1, 4);
+      }
+      g.globalAlpha = 1;
+    }
+  }
+}
+function shot15O(t) {
+  const full = t >= 65.40;
+  for (let i = 0; i < 5; i++) {
+    const sx = slotX(i) * 4 + 54, sy = (TB.y + 57) * 4;
+    txt(String(i + 1), sx, sy, 18, (i < 4 || full) ? (full ? C.amber : C.cream) : C.dimLo, { mono: true, align: 'center' });
+  }
+  if (t > 64.02 && t < 65.35) {
+    ctx.globalAlpha = win(t, 64.02, 65.35, 0.14, 0.18);
+    txt('胶带飞蛾 + 红绿灯标尺', 460, 88, 24, C.amber, { align: 'center', stroke: C.ink });
+    ctx.globalAlpha = 1;
+  }
+  if (t >= 65.40) {
+    const p = pop(t, 65.40, 0.15);
+    ctx.save(); ctx.translate(460, 526); ctx.scale(0.65 + 0.35 * p, 0.65 + 0.35 * p);
+    txt('咔哒！', 0, 0, 42, C.amber, { align: 'center', valign: 'middle', stroke: C.ink });
+    ctx.restore();
+  }
+  if (t > 65.65) {
+    const p = pop(t, 65.65, 0.16);
+    ctx.save(); ctx.translate(460, 100); ctx.scale(0.75 + 0.25 * p, 0.75 + 0.25 * p);
+    cpanel(-196, -24, 392, 48, 'rgba(16,22,40,0.92)', C.amber, false);
+    txt('法器入箱 5 / 5 · FULL!', 0, 0, 26, C.amber, { mono: false, align: 'center', valign: 'middle' });
+    ctx.restore();
+  }
+  if (t > 66.35) {
+    ctx.globalAlpha = seg(t, 66.35, 66.85);
+    txt('第五幕 · 完', 460, 152, 36, C.cream, { align: 'center', stroke: C.ink });
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* =======================================================================
+   顶部 HUD 与进度条
+   ======================================================================= */
+function yearLabel(t) {
+  if (t < S[3]) return '1947.09.09';
+  if (t < S[5]) return '1950s–1990s';
+  if (t < S[7]) return '2000s · CI';
+  if (t < S[8]) return '旧经济学';
+  if (t < S[14]) return '2026';
+  return '工具箱 5/5';
+}
+function drawHUD(t) {
+  PN(6, 4, 62, 11, 'rgba(16,22,40,0.82)', C.lineLo, false);
+  const y = yearLabel(t), mono = /^[0-9.\-–]+$/.test(y);
+  const w = measure(y, 22, mono) + 26;
+  PN(314 - w / 4, 4, w / 4, 11, 'rgba(16,22,40,0.82)', C.pink, false);
+  g.fillStyle = 'rgba(255,255,255,0.10)'; g.fillRect(0, 178, PW, 2);
+  g.fillStyle = C.pink; g.fillRect(0, 178, Math.round(PW * clamp(t / DUR)), 2);
+  for (const L of CUES.lines) {
+    g.fillStyle = t >= L.start ? C.cream : 'rgba(241,244,255,0.35)';
+    g.fillRect(Math.round(PW * L.start / DUR), 177, 1, 3);
+  }
+}
+function drawHUDText(t) {
+  txt('五十年造墙史 · 第五幕', 36, 20, 20, C.dim);
+  const y = yearLabel(t);
+  txt(y, 1244, 22, 22, C.cream, { mono: /^[0-9.\-–]+$/.test(y), align: 'right' });
+}
+
+/* =======================================================================
+   Hajimi 角色驱动（表情切换、自然眨眼、逐字口型微动与高潮震动）
+   ======================================================================= */
+const GIRL_SW = CUES.lines.map(L => [L.start, L.sprite]);
+const ALLCHARS = [];
+for (const L of CUES.lines) for (const c of L.chars) if (c[2] > c[1]) ALLCHARS.push(c);
+function lastCharStart(t) {
+  let r = -1;
+  for (const c of ALLCHARS) { if (c[1] <= t) r = c[1]; else break; }
+  return r;
+}
+function girlState(t) {
+  let sp = 'neutral', ts = 0;
+  for (const [tt, n] of GIRL_SW) if (t >= tt) { sp = n; ts = tt; }
+  const blinking = sp !== 'surprised' && (((t * 1000 + 900) % 3100) < 110);
+  const lcs = lastCharStart(t);
+  let bob = Math.sin(t * 1.7) * 2, mouth = 0;
+  if (lcs >= 0 && t - lcs < 0.4) {
+    const d = t - lcs;
+    bob -= 5 * Math.exp(-d * 14);
+    mouth = Math.exp(-d * 8) * Math.sin(d * 42);
+  }
+  let x = 842, y = 322, s = 400;
+  const p = seg(t, ts, ts + 0.16);
+  if (p < 1) s *= 1 + 0.06 * Math.sin(p * Math.PI);
+  // 铁闸降下与巨型天平压底时的微震反应
+  if ((t > 28.25 && t < 28.65) || (t > 51.05 && t < 51.45)) {
+    x += (hash(Math.floor(t * 48)) - 0.5) * 6;
+    y += (hash(Math.floor(t * 48) + 7) - 0.5) * 4;
+  }
+  // 5/5 咔哒入箱的欢喜轻跃
+  if (t > 65.40 && t < 65.95) {
+    bob -= Math.sin(seg(t, 65.40, 65.95) * Math.PI) * 14;
+  }
+  const sy = s * (1 + 0.022 * mouth);
+  return { sp: blinking ? 'blink' : sp, x, y: y + bob + (s - sy), s, sy };
+}
+function drawGirl(t) {
+  const st = girlState(t), im = SPR[st.sp];
+  if (!im || !im.complete || !im.naturalWidth) return;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(im, Math.round(st.x), Math.round(st.y), Math.round(st.s), Math.round(st.sy));
+}
+
+/* =======================================================================
+   字幕系统（Hajimi 名牌 + 1× 锐利逐字打字机 + 整段 hold 停留）
+   ======================================================================= */
+const SUB_S = 30, SUB_X = 32, SUB_W = 800, SUB_BOTTOM = 704, SUB_ROW = 42, SUB_PADX = 22, SUB_MAXW = 736;
+const BREAK = '，。；：！？、';
+const HANG = BREAK + '”’）》—';
+const OPEN = '“‘（《';
+const isMonoTok = s => /^[A-Za-z0-9._\-]+$/.test(s);
+const KW = [
+  ['1947', C.amber], ['烤焦飞蛾', C.amber], ['虫子', C.mint], ['Bug', C.redHi],
+  ['红绿灯考官', C.mint], ['红绿灯标尺', C.amber], ['红绿灯', C.mint],
+  ['2026', C.amber], ['AI', C.lav], ['免费', C.mint], ['天平', C.amber],
+  ['验收尺子', C.amber], ['全绿', C.mint], ['审美', C.pink], ['手感', C.pink],
+  ['胶带飞蛾', C.amber], ['五格满载', C.amber], ['入箱', C.amber],
+];
+const SUBLINES = CUES.lines.map(L => {
+  const flat = L.chars;
+  const s = flat.map(c => c[0]).join('');
+  const offs = []; let o = 0; for (const c of flat) { offs.push(o); o += c[0].length; }
+  const cols = new Array(flat.length).fill(null);
+  for (const [kw, col] of KW) {
+    let i = s.indexOf(kw);
+    while (i >= 0) {
+      for (let j = 0; j < flat.length; j++) {
+        const a = offs[j], b = a + flat[j][0].length;
+        if (a < i + kw.length && b > i) cols[j] = col;
+      }
+      i = s.indexOf(kw, i + 1);
+    }
+  }
+  const toks = flat.map((c, i) => ({
+    text: c[0], t0: c[1], t1: c[2], col: cols[i],
+    mono: isMonoTok(c[0]),
+    w: measure(c[0] === '⟪♪⟫' ? '♪♪♪' : c[0], SUB_S, isMonoTok(c[0])),
+  }));
+  const rows = []; let row = [], w = 0;
+  rows.push(row);
+  for (const tk of toks) {
+    if (w + tk.w > SUB_MAXW && row.length && !HANG.includes(tk.text)) {
+      let brk = -1;
+      for (let j = row.length - 1; j >= Math.max(0, row.length - 9); j--) {
+        if (BREAK.includes(row[j].text)) { brk = j; break; }
+      }
+      if (brk >= 0 && brk < row.length - 1) {
+        const moved = row.splice(brk + 1);
+        row = moved; rows.push(row);
+        w = moved.reduce((a, m) => a + m.w, 0);
+      } else { row = []; rows.push(row); w = 0; }
+    }
+    row.push(tk); w += tk.w;
+  }
+  for (let i = 0; i < rows.length - 1; i++) {
+    const r = rows[i];
+    if (r.length > 1 && OPEN.includes(r[r.length - 1].text)) rows[i + 1].unshift(r.pop());
+  }
+  return { L, rows, h: rows.length * SUB_ROW + 30 };
+});
+
+function drawSubtitle(t) {
+  let cur = null;
+  for (const S_ of SUBLINES) if (t >= S_.L.start - 0.06 && t < S_.L.hold) { cur = S_; break; }
+  if (!cur && t >= DUR - 0.05) cur = SUBLINES[SUBLINES.length - 1];
+  if (!cur) return;
+  const L = cur.L, h = cur.h, top = SUB_BOTTOM - h;
+  const isLast = L === CUES.lines[CUES.lines.length - 1];
+  const a = clamp((t - (L.start - 0.06)) / 0.14) * (isLast ? 1 : clamp((L.hold - t) / 0.14));
+  ctx.globalAlpha = a;
+  ctx.fillStyle = 'rgba(0,0,0,0.30)'; ctx.fillRect(SUB_X + 8, top + 8, SUB_W, h);
+  ctx.fillStyle = C.panel; ctx.fillRect(SUB_X, top, SUB_W, h);
+  ctx.fillStyle = C.line; ctx.fillRect(SUB_X, top, SUB_W, 4); ctx.fillRect(SUB_X, SUB_BOTTOM - 4, SUB_W, 4);
+  ctx.fillStyle = C.pink; ctx.fillRect(SUB_X + 12, top - 30, 112, 30);
+  txt('Hajimi', SUB_X + 68, top - 27, 20, '#f6efe2', { align: 'center' });
+  const span = Math.max(0.01, L.hold - L.start);
+  ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fillRect(SUB_X + 12, SUB_BOTTOM - 14, SUB_W - 24, 4);
+  ctx.fillStyle = C.line; ctx.fillRect(SUB_X + 12, SUB_BOTTOM - 14, (SUB_W - 24) * clamp((t - L.start) / span), 4);
+  ctx.fillStyle = C.cream; ctx.fillRect(SUB_X + 12 + (SUB_W - 24) * clamp((L.end - L.start) / span) - 2, SUB_BOTTOM - 18, 4, 12);
+  let y = top + 12, lastX = SUB_X + SUB_PADX, lastY = y;
+  for (const row of cur.rows) {
+    let x = SUB_X + SUB_PADX;
+    for (const tk of row) {
+      const lit = t >= tk.t0;
+      const speaking = tk.t1 > tk.t0 && t < tk.t1;
+      let s = tk.text, col = tk.col || C.cream;
+      if (s === '⟪♪⟫') { s = '♪♪♪'; col = [C.amber, C.mint, C.pink][Math.floor(t * 18) % 3]; }
+      ctx.globalAlpha = a * (lit ? 1 : 0.30);
+      txt(s, x, y + (speaking ? -4 : 0), SUB_S, lit ? (speaking ? C.lamp : col) : C.cream, { mono: tk.mono });
+      if (lit) { lastX = x + tk.w; lastY = y; }
+      x += tk.w;
+    }
+    y += SUB_ROW;
+  }
+  if (t < L.end && Math.floor(t * 3) % 2 === 0) {
+    ctx.globalAlpha = a * 0.8;
+    ctx.fillStyle = C.amber; ctx.fillRect(Math.round(lastX) + 4, lastY + 6, 10, 26);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* =======================================================================
+   镜头表与柔和过场
+   ======================================================================= */
+const SHOTS = [
+  [S[0], shot01, shot01O],   [S[1], shot02, shot02O],   [S[2], shot03, shot03O],
+  [S[3], shot04, shot04O],   [S[4], shot05, shot05O],   [S[5], shot06, shot06O],
+  [S[6], shot07, shot07O],   [S[7], shot08, shot08O],   [S[8], shot09, shot09O],
+  [S[9], shot10, shot10O],   [S[10], shot11, shot11O],  [S[11], shot12, shot12O],
+  [S[12], shot13, shot13O],  [S[13], shot14, shot14O],  [S[14], shot15, shot15O],
+];
+function drawVeil(t, idx) {
+  if (idx === 0) return;
+  const t0 = SHOTS[idx][0];
+  const k = 1 - seg(t, t0 - 0.06, t0 + 0.18);
+  if (k <= 0) return;
+  ctx.globalAlpha = k * 0.50; ctx.fillStyle = C.night0; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+  const k2 = 1 - seg(t, t0, t0 + 0.24);
+  if (k2 > 0 && t >= t0) { ctx.globalAlpha = k2 * 0.28; ctx.fillStyle = C.cream; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+}
+function draw(t) {
+  t = clamp(t, 0, DUR);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+  ctx.fillStyle = C.night0; ctx.fillRect(0, 0, W, H);
+  let idx = 0; for (let i = 0; i < SHOTS.length; i++) if (t >= SHOTS[i][0]) idx = i;
+  // 关键撞击帧的舞台微震（铁闸急降 / 西墙被撞 / 天平压底）
+  let sx = 0, sy = 0;
+  if ((t > 28.25 && t < 28.55) || (t > 46.22 && t < 46.48) || (t > 51.05 && t < 51.40)) {
+    sx = Math.round((hash(Math.floor(t * 50)) - 0.5) * 4);
+    sy = Math.round((hash(Math.floor(t * 50) + 11) - 0.5) * 3);
+  }
+  g.translate(sx, sy);
+  SHOTS[idx][1](t);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  drawHUD(t);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(buf, 0, 0, W, H);
+  SHOTS[idx][2](t);
+  drawHUDText(t);
+  drawGirl(t);
+  drawSubtitle(t);
+  drawVeil(t, idx);
+}
+
+/* =======================================================================
+   虚拟时钟录屏接口与独立双击播放循环
+   ======================================================================= */
+let external = false, t0 = performance.now(), paused = false, pausedAt = 0, lastT = 0;
+window.seekTo = s => { external = true; lastT = s; draw(s); };
+window.__BBS_DURATION__ = DUR;
+for (const im of Object.values(SPR)) im.addEventListener('load', () => { if (external) draw(lastT); });
+const q = new URLSearchParams(location.search);
+if (q.has('t')) {
+  external = true; lastT = parseFloat(q.get('t')) || 0; draw(lastT);
+} else {
+  const loop = () => {
+    if (!external) {
+      if (!paused) { lastT = Math.min(DUR, (performance.now() - t0) / 1000); draw(lastT); }
+      requestAnimationFrame(loop);
+    }
+  };
+  if (window.__BBS_CAPTURE_MODE__) draw(0); else requestAnimationFrame(loop);
+}
+addEventListener('keydown', e => {
+  if (e.code === 'Space') {
+    paused = !paused;
+    if (paused) pausedAt = (performance.now() - t0);
+    else t0 = performance.now() - pausedAt;
+    e.preventDefault();
+  }
+  if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') {
+    const d = (e.code === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 1 : 0.1);
+    const cur = paused ? pausedAt / 1000 : (performance.now() - t0) / 1000;
+    const nt = clamp(cur + d, 0, DUR);
+    t0 = performance.now() - nt * 1000; pausedAt = nt * 1000;
+    draw(nt);
+  }
+  if (e.code === 'KeyR') { t0 = performance.now(); pausedAt = 0; paused = false; draw(0); }
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "a4_01_hook",
+    "emotion": "explaining",
+    "sprite": "explaining",
+    "beat": "act4_open_mudball",
+    "text": "第四件法器，始于一团让人崩溃的“大泥球”。",
+    "pause_after": 1.85
+  },
+  {
+    "id": "a4_02_mudball",
+    "emotion": "normal",
+    "sprite": "neutral",
+    "beat": "1980s_tangled_monolith",
+    "text": "八九十年代的软件像一团缠死的耳机线，全糊在一块。",
+    "pause_after": 2.25
+  },
+  {
+    "id": "a4_03_button",
+    "emotion": "squint",
+    "sprite": "wink_deadpan",
+    "beat": "button_breaks_printer_gag",
+    "text": "改个按钮颜色，三公里外的打印功能都能跟着当场罢工！",
+    "pause_after": 2.55
+  },
+  {
+    "id": "a4_04_bezos",
+    "emotion": "startled",
+    "sprite": "surprised",
+    "beat": "2002_bezos_table_slam",
+    "text": "2002 年亚马逊快被泥球拖死，贝索斯怒拍桌子发铁令！",
+    "pause_after": 2.35
+  },
+  {
+    "id": "a4_05_api_rule",
+    "emotion": "explaining",
+    "sprite": "explaining",
+    "beat": "api_only_mandate",
+    "text": "今后各团队严禁私下串门，沟通一律走标准网络接口！",
+    "pause_after": 2.40
+  },
+  {
+    "id": "a4_06_fired",
+    "emotion": "squint",
+    "sprite": "wink_deadpan",
+    "beat": "will_be_fired_gag",
+    "text": "备忘录最后一句狠到出圈：“不照办的人，直接开除！”",
+    "pause_after": 2.80
+  },
+  {
+    "id": "a4_07_aws",
+    "emotion": "excited",
+    "sprite": "cheerful_point",
+    "beat": "workshops_become_aws",
+    "text": "大泥球被硬生生劈成小作坊，后来往外一开放，就是 AWS！",
+    "pause_after": 2.35
+  },
+  {
+    "id": "a4_08_kitchen",
+    "emotion": "normal",
+    "sprite": "explaining",
+    "beat": "restaurant_passthrough_wall",
+    "text": "软件界彻底学会餐厅法则：前厅和后厨砌墙，只留传菜口。",
+    "pause_after": 2.40
+  },
+  {
+    "id": "a4_09_gpu_swap",
+    "emotion": "excited",
+    "sprite": "cheerful_point",
+    "beat": "local_to_cloud_gpu_swap",
+    "text": "后厨今晚就算把本地显卡换成云端，前厅照样丝滑点单。",
+    "pause_after": 2.35
+  },
+  {
+    "id": "a4_10_cables",
+    "emotion": "normal",
+    "sprite": "neutral",
+    "beat": "2023_charger_cable_mess",
+    "text": "可前两年 AI 刚兴起，行业又退回了老手机充电线乱象。",
+    "pause_after": 2.30
+  },
+  {
+    "id": "a4_11_mn_hell",
+    "emotion": "squint",
+    "sprite": "wink_deadpan",
+    "beat": "mn_500_adapters_gag",
+    "text": "五个大模型接一百个软件，程序员得傻傻焊五百根转接线！",
+    "pause_after": 2.60
+  },
+  {
+    "id": "a4_12_mcp",
+    "emotion": "excited",
+    "sprite": "cheerful_point",
+    "beat": "2024_mcp_usbc_forged",
+    "text": "2024 年底 MCP 横空出世，把全球 AI 接口统一成 USB-C！",
+    "pause_after": 2.45
+  },
+  {
+    "id": "a4_13_plug",
+    "emotion": "excited",
+    "sprite": "cheerful_point",
+    "beat": "usbc_plug_in_gibberlink",
+    "text": "画布、浏览器和记忆库露好插座，任何 AI 一插就能干活：[gibberlink:0.65]",
+    "pause_after": 2.50
+  },
+  {
+    "id": "a4_14_compress",
+    "emotion": "normal",
+    "sprite": "explaining",
+    "beat": "mn_to_m_plus_n_clean",
+    "text": "五百根乱线瞬间压成一条通用标准，隔墙指挥安全又顺手。",
+    "pause_after": 2.25
+  },
+  {
+    "id": "a4_15_toolbox",
+    "emotion": "excited",
+    "sprite": "wave_hello",
+    "beat": "toolbox_slot4_collect",
+    "text": "传菜铃与发光 USB-C 插头，第四件法器，咔哒入箱！",
+    "pause_after": 2.70
+  }
+]

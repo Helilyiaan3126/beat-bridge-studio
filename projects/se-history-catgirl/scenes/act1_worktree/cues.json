@@ -1,0 +1,2643 @@
+{
+  "preset": "eve_catgirl",
+  "preset_label": "伊娃星辉电音猫娘（EVE 清亮电感 · 轻快连读）",
+  "sample_rate": 44100,
+  "duration_sec": 67.1494,
+  "lines": [
+    {
+      "id": "a1_01_hook",
+      "emotion": "explaining",
+      "text": "第一件法器，要从一支全屋疯抢的红笔说起。",
+      "start": 0.0,
+      "end": 1.7642,
+      "chars": [
+        {
+          "text": "第",
+          "pinyin": "di4",
+          "tone": 4,
+          "start": 0.0,
+          "end": 0.0831
+        },
+        {
+          "text": "一",
+          "pinyin": "yi1",
+          "tone": 1,
+          "start": 0.0711,
+          "end": 0.1595
+        },
+        {
+          "text": "件",
+          "pinyin": "jian4",
+          "tone": 4,
+          "start": 0.1475,
+          "end": 0.2315
+        },
+        {
+          "text": "法",
+          "pinyin": "fa3",
+          "tone": 3,
+          "start": 0.2195,
+          "end": 0.3133
+        },
+        {
+          "text": "器",
+          "pinyin": "qi4",
+          "tone": 4,
+          "start": 0.3013,
+          "end": 0.3975
+        },
+        {
+          "text": "，",
+          "pinyin": "",
+          "tone": 0,
+          "start": 0.3975,
+          "end": 0.3975
+        },
+        {
+          "text": "要",
+          "pinyin": "yao4",
+          "tone": 4,
+          "start": 0.5375,
+          "end": 0.6259
+        },
+        {
+          "text": "从",
+          "pinyin": "cong2",
+          "tone": 2,
+          "start": 0.6139,
+          "end": 0.6978
+        },
+        {
+          "text": "一",
+          "pinyin": "yi1",
+          "tone": 1,
+          "start": 0.6858,
+          "end": 0.7717
+        },
+        {
+          "text": "支",
+          "pinyin": "zhi1",
+          "tone": 1,
+          "start": 0.7597,
+          "end": 0.8575
+        },
+        {
+          "text": "全",
+          "pinyin": "quan2",
+          "tone": 2,
+          "start": 0.8455,
+          "end": 0.935
+        },
+        {
+          "text": "屋",
+          "pinyin": "wu1",
+          "tone": 1,
+          "start": 0.923,
+          "end": 0.999
+        },
+        {
+          "text": "疯",
+          "pinyin": "feng1",
+          "tone": 1,
+          "start": 0.987,
+          "end": 1.0698
+        },
+        {
+          "text": "抢",
+          "pinyin": "qiang3",
+          "tone": 3,
+          "start": 1.0578,
+          "end": 1.1488
+        },
+        {
+          "text": "的",
+          "pinyin": "de5",
+          "tone": 5,
+          "start": 1.1368,
+          "end": 1.1957
+        },
+        {
+          "text": "红",
+          "pinyin": "hong2",
+          "tone": 2,
+          "start": 1.1837,
+          "end": 1.2822
+        },
+        {
+          "text": "笔",
+          "pinyin": "bi3",
+          "tone": 3,
+          "start": 1.2702,
+          "end": 1.353
+        },
+        {
+          "text": "说",
+          "pinyin": "shuo1",
+          "tone": 1,
+          "start": 1.341,
+          "end": 1.4404
+        },
+        {
+          "text": "起",
+          "pinyin": "qi3",
+          "tone": 3,
+          "start": 1.4284,
+          "end": 1.5242
+        },
+        {
+          "text": "。",
+          "pinyin": "",
+          "tone": 0,
+          "start": 1.5242,
+          "end": 1.5242
+        }
+      ]
+    },
+    {
+      "id": "a1_02_1972",
+      "emotion": "normal",
+      "text": "1972年，全组人挤在同一台主机、同一个文件夹改代码。",
+      "start": 3.6142,
+      "end": 5.7984,
+      "chars": [
+        {
+          "text": "1972",
+          "pinyin": "1972",
+          "tone": 0,
+          "start": 3.6142,
+          "end": 3.754
+        },
+        {
+          "text": "年",
+          "pinyin": "nian2",
+          "tone": 2,
+          "start": 3.742,
+          "end": 3.8391
+        },
+        {
+          "text": "，",
+          "pinyin": "",
+          "tone": 0,
+          "start": 3.8391,
+          "end": 3.8391
+        },
+        {
+          "text": "全",
+          "pinyin": "quan2",
+          "tone": 2,
+          "start": 3.9791,
+          "end": 4.0643
+        },
+        {
+          "text": "组",
+          "pinyin": "zu3",
+          "tone": 3,
+          "start": 4.0523,
+          "end": 4.1515
+        },
+        {
+          "text": "人",
+          "pinyin": "ren2",
+          "tone": 2,
+          "start": 4.1395,
+          "end": 4.2356
+        },
+        {
+          "text": "挤",
+          "pinyin": "ji3",
+          "tone": 3,
+          "start": 4.2236,
+          "end": 4.314
+        },
+        {
+          "text": "在",
+          "pinyin": "zai4",
+          "tone": 4,
+          "start": 4.302,
+          "end": 4.3938
+        },
+        {
+          "text": "同",
+          "pinyin": "tong2",
+          "tone": 2,
+          "start": 4.3818,
+          "end": 4.4785
+        },
+        {
+          "text": "一",
+          "pinyin": "yi1",
+          "tone": 1,
+          "start": 4.4665,
+          "end": 4.5546
+        },
+        {
+          "text": "台",
+          "pinyin": "tai2",
+          "tone": 2,
+          "start": 4.5426,
+          "end": 4.6293
+        },
+        {
+          "text": "主",
+          "pinyin": "zhu3",
+          "tone": 3,
+          "start": 4.6173,
+          "end": 4.7009
+        },
+        {
+          "text": "机",
+          "pinyin": "ji1",
+          "tone": 1,
+          "start": 4.6889,
+          "end": 4.7812
+        },
+        {
+          "text": "、",
+          "pinyin": "",
+          "tone": 0,
+          "start": 4.7812,
+          "end": 4.7812
+        },
+        {
+          "text": "同",
+          "pinyin": "tong2",
+          "tone": 2,
+          "start": 4.8712,
+          "end": 4.957
+        },
+        {
+          "text": "一",
+          "pinyin": "yi1",
+          "tone": 1,
+          "start": 4.945,
+          "end": 5.0293
+        },
+        {
+          "text": "个",
+          "pinyin": "ge4",
+          "tone": 4,
+          "start": 5.0173,
+          "end": 5.11
+        },
+        {
+          "text": "文",
+          "pinyin": "wen2",
+          "tone": 2,
+          "start": 5.098,
+          "end": 5.1798
+        },
+        {
+          "text": "件",
+          "pinyin": "jian4",
+          "tone": 4,
+          "start": 5.1678,
+          "end": 5.2574
+        },
+        {
+          "text": "夹",
+          "pinyin": "jia1",
+          "tone": 1,
+          "start": 5.2454,
+          "end": 5.3313
+        },
+        {
+          "text": "改",
+          "pinyin": "gai3",
+          "tone": 3,
+          "start": 5.3193,
+          "end": 5.4154
+        },
+        {
+          "text": "代",
+          "pinyin": "dai4",
+          "tone": 4,
+          "start": 5.4034,
+          "end": 5.4863
+        },
+        {
+          "text": "码",
+          "pinyin": "ma3",
+          "tone": 3,
+          "start": 5.4743,
+          "end": 5.5584
+        },
+        {
+          "text": "。",
+          "pinyin": "",
+          "tone": 0,
+          "start": 5.5584,
+          "end": 5.5584
+        }
+      ]
+    },
+    {
+      "id": "a1_03_redpen",
+      "emotion": "explaining",
+      "text": "怕互相覆盖，老工具给文件上锁，像全屋共用一支红笔。",
+      "start": 7.9984,
+      "end": 10.2255,
+      "chars": [
+        {
+          "text": "怕",
+          "pinyin": "pa4",
+          "tone": 4,
+          "start": 7.9984,
+          "end": 8.0801
+        },
+        {
+          "text": "互",
+          "pinyin": "hu4",
+          "tone": 4,
+          "start": 8.0681,
+          "end": 8.1515
+        },
+        {
+          "text": "相",
+          "pinyin": "xiang1",
+          "tone": 1,
+          "start": 8.1395,
+          "end": 8.2352
+        },
+        {
+          "text": "覆",
+          "pinyin": "fu4",
+          "tone": 4,
+          "start": 8.2232,
+          "end": 8.3162
+        },
+        {
+          "text": "盖",
+          "pinyin": "gai4",
+          "tone": 4,
+          "start": 8.3042,
+          "end": 8.3858
+        },
+        {
+          "text": "，",
+          "pinyin": "",
+          "tone": 0,
+          "start": 8.3858,
+          "end": 8.3858
+        },
+        {
+          "text": "老",
+          "pinyin": "lao3",
+          "tone": 3,
+          "start": 8.5258,
+          "end": 8.6101
+        },
+        {
+          "text": "工",
+          "pinyin": "gong1",
+          "tone": 1,
+          "start": 8.5981,
+          "end": 8.6839
+        },
+        {
+          "text": "具",
+          "pinyin": "ju4",
+          "tone": 4,
+          "start": 8.672,
+          "end": 8.7667
+        },
+        {
+          "text": "给",
+          "pinyin": "gei3",
+          "tone": 3,
+          "start": 8.7547,
+          "end": 8.8505
+        },
+        {
+          "text": "文",
+          "pinyin": "wen2",
+          "tone": 2,
+          "start": 8.8385,
+          "end": 8.9254
+        },
+        {
+          "text": "件",
+          "pinyin": "jian4",
+          "tone": 4,
+          "start": 8.9134,
+          "end": 9.0059
+        },
+        {
+          "text": "上",
+          "pinyin": "shang4",
+          "tone": 4,
+          "start": 8.9939,
+          "end": 9.0919
+        },
+        {
+          "text": "锁",
+          "pinyin": "suo3",
+          "tone": 3,
+          "start": 9.0799,
+          "end": 9.1663
+        },
+        {
+          "text": "，",
+          "pinyin": "",
+          "tone": 0,
+          "start": 9.1663,
+          "end": 9.1663
+        },
+        {
+          "text": "像",
+          "pinyin": "xiang4",
+          "tone": 4,
+          "start": 9.3063,
+          "end": 9.3917
+        },
+        {
+          "text": "全",
+          "pinyin": "quan2",
+          "tone": 2,
+          "start": 9.3797,
+          "end": 9.4626
+        },
+        {
+          "text": "屋",
+          "pinyin": "wu1",
+          "tone": 1,
+          "start": 9.4506,
+          "end": 9.5288
+        },
+        {
+          "text": "共",
+          "pinyin": "gong4",
+          "tone": 4,
+          "start": 9.5168,
+          "end": 9.6011
+        },
+        {
+          "text": "用",
+          "pinyin": "yong4",
+          "tone": 4,
+          "start": 9.5891,
+          "end": 9.679
+        },
+        {
+          "text": "一",
+          "pinyin": "yi1",
+          "tone": 1,
+          "start": 9.667,
+          "end": 9.7552
+        },
+        {
+          "text": "支",
+          "pinyin": "zhi1",
+          "tone": 1,
+          "start": 9.7432,
+          "end": 9.8331
+        },
+        {
+          "text": "红",
+          "pinyin": "hong2",
+          "tone": 2,
+          "start": 9.8211,
+          "end": 9.9129
+        },
+        {
+          "text": "笔",
+          "pinyin": "bi3",
+          "tone": 3,
+          "start": 9.9009,
+          "end": 9.9855
+        },
+        {
+          "text": "。",
+          "pinyin": "",
+          "tone": 0,
+          "start": 9.9855,
+          "end": 9.9855
+        }
+      ]
+    },
+    {
+      "id": "a1_04_friday",
+      "emotion": "squint",
+      "text": "老张周五下班要是忘了还锁，全组整个周末只能干瞪眼！",
+      "start": 12.4755,
+      "end": 14.9017,
+      "chars": [
+        {
+          "text": "老",
+          "pinyin": "lao3",
+          "tone": 3,
+          "start": 12.4755,
+          "end": 12.5846
+        },
+        {
+          "text": "张",
+          "pinyin": "zhang1",
+          "tone": 1,
+          "start": 12.571,
+          "end": 12.6799
+        },
+        {
+          "text": "周",
+          "pinyin": "zhou1",
+          "tone": 1,
+          "start": 12.6663,
+          "end": 12.7594
+        },
+        {
+          "text": "五",
+          "pinyin": "wu3",
+          "tone": 3,
+          "start": 12.7457,
+          "end": 12.8466
+        },
+        {
+          "text": "下",
+          "pinyin": "xia4",
+          "tone": 4,
+          "start": 12.8329,
+          "end": 12.9436
+        },
+        {
+          "text": "班",
+          "pinyin": "ban1",
+          "tone": 1,
+          "start": 12.93,
+          "end": 13.0345
+        },
+        {
+          "text": "要",
+          "pinyin": "yao4",
+          "tone": 4,
+          "start": 13.0209,
+          "end": 13.1104
+        },
+        {
+          "text": "是",
+          "pinyin": "shi4",
+          "tone": 4,
+          "start": 13.0967,
+          "end": 13.2075
+        },
+        {
+          "text": "忘",
+          "pinyin": "wang4",
+          "tone": 4,
+          "start": 13.1939,
+          "end": 13.2905
+        },
+        {
+          "text": "了",
+          "pinyin": "le5",
+          "tone": 5,
+          "start": 13.2768,
+          "end": 13.344
+        },
+        {
+          "text": "还",
+          "pinyin": "hai2",
+          "tone": 2,
+          "start": 13.3304,
+          "end": 13.4368
+        },
+        {
+          "text": "锁",
+          "pinyin": "suo3",
+          "tone": 3,
+          "start": 13.4232,
+          "end": 13.5278
+        },
+        {
+          "text": "，",
+          "pinyin": "",
+          "tone": 0,
+          "start": 13.5278,
+          "end": 13.5278
+        },
+        {
+          "text": "全",
+          "pinyin": "quan2",
+          "tone": 2,
+          "start": 13.6678,
+          "end": 13.7747
+        },
+        {
+          "text": "组",
+          "pinyin": "zu3",
+          "tone": 3,
+          "start": 13.7611,
+          "end": 13.871
+        },
+        {
+          "text": "整",
+          "pinyin": "zheng3",
+          "tone": 3,
+          "start": 13.8574,
+          "end": 13.9663
+        },
+        {
+          "text": "个",
+          "pinyin": "ge4",
+          "tone": 4,
+          "start": 13.9527,
+          "end": 14.0566
+        },
+        {
+          "text": "周",
+          "pinyin": "zhou1",
+          "tone": 1,
+          "start": 14.0429,
+          "end": 14.1455
+        },
+        {
+          "text": "末",
+          "pinyin": "mo4",
+          "tone": 4,
+          "start": 14.1319,
+          "end": 14.2228
+        },
+        {
+          "text": "只",
+          "pinyin": "zhi3",
+          "tone": 3,
+          "start": 14.2092,
+          "end": 14.3125
+        },
+        {
+          "text": "能",
+          "pinyin": "neng2",
+          "tone": 2,
+          "start": 14.2989,
+          "end": 14.4044
+        },
+        {
+          "text": "干",
+          "pinyin": "gan4",
+          "tone": 4,
+          "start": 14.3907,
+          "end": 14.4985
+        },
+        {
+          "text": "瞪",
+          "pinyin": "deng4",
+          "tone": 4,
+          "start": 14.4849,
+          "end": 14.5755
+        },
+        {
+          "text": "眼",
+          "pinyin": "yan3",
+          "tone": 3,
+          "start": 14.5619,
+          "end": 14.6617
+        },
+        {
+          "text": "！",
+          "pinyin": "",
+          "tone": 0,
+          "start": 14.6617,
+          "end": 14.6617
+        }
+      ]
+    },
+    {
+      "id": "a1_05_svn",
+      "emotion": "normal",
+      "text": "后来有了中央服务器，各拷一份干活，合代码却满屏撞红。",
+      "start": 17.6017,
+      "end": 19.9079,
+      "chars": [
+        {
+          "text": "后",
+          "pinyin": "hou4",
+          "tone": 4,
+          "start": 17.6017,
+          "end": 17.6961
+        },
+        {
+          "text": "来",
+          "pinyin": "lai2",
+          "tone": 2,
+          "start": 17.6841,
+          "end": 17.7702
+        },
+        {
+          "text": "有",
+          "pinyin": "you3",
+          "tone": 3,
+          "start": 17.7583,
+          "end": 17.8411
+        },
+        {
+          "text": "了",
+          "pinyin": "le5",
+          "tone": 5,
+          "start": 17.8291,
+          "end": 17.8963
+        },
+        {
+          "text": "中",
+          "pinyin": "zhong1",
+          "tone": 1,
+          "start": 17.8843,
+          "end": 17.9721
+        },
+        {
+          "text": "央",
+          "pinyin": "yang1",
+          "tone": 1,
+          "start": 17.9601,
+          "end": 18.0502
+        },
+        {
+          "text": "服",
+          "pinyin": "fu2",
+          "tone": 2,
+          "start": 18.0382,
+          "end": 18.1283
+        },
+        {
+          "text": "务",
+          "pinyin": "wu4",
+          "tone": 4,
+          "start": 18.1163,
+          "end": 18.2033
+        },
+        {
+          "text": "器",
+          "pinyin": "qi4",
+          "tone": 4,
+          "start": 18.1913,
+          "end": 18.284
+        },
+        {
+          "text": "，",
+          "pinyin": "",
+          "tone": 0,
+          "start": 18.284,
+          "end": 18.284
+        },
+        {
+          "text": "各",
+          "pinyin": "ge4",
+          "tone": 4,
+          "start": 18.424,
+          "end": 18.5151
+        },
+        {
+          "text": "拷",
+          "pinyin": "kao3",
+          "tone": 3,
+          "start": 18.5031,
+          "end": 18.5885
+        },
+        {
+          "text": "一",
+          "pinyin": "yi1",
+          "tone": 1,
+          "start": 18.5765,
+          "end": 18.664
+        },
+        {
+          "text": "份",
+          "pinyin": "fen4",
+          "tone": 4,
+          "start": 18.652,
+          "end": 18.744
+        },
+        {
+          "text": "干",
+          "pinyin": "gan4",
+          "tone": 4,
+          "start": 18.732,
+          "end": 18.8148
+        },
+        {
+          "text": "活",
+          "pinyin": "huo2",
+          "tone": 2,
+          "start": 18.8028,
+          "end": 18.8934
+        },
+        {
+          "text": "，",
+          "pinyin": "",
+          "tone": 0,
+          "start": 18.8934,
+          "end": 18.8934
+        },
+        {
+          "text": "合",
+          "pinyin": "he2",
+          "tone": 2,
+          "start": 19.0334,
+          "end": 19.1316
+        },
+        {
+          "text": "代",
+          "pinyin": "dai4",
+          "tone": 4,
+          "start": 19.1196,
+          "end": 19.2135
+        },
+        {
+          "text": "码",
+          "pinyin": "ma3",
+          "tone": 3,
+          "start": 19.2015,
+          "end": 19.2881
+        },
+        {
+          "text": "却",
+          "pinyin": "que4",
+          "tone": 4,
+          "start": 19.2761,
+          "end": 19.372
+        },
+        {
+          "text": "满",
+          "pinyin": "man3",
+          "tone": 3,
+          "start": 19.36,
+          "end": 19.4486
+        },
+        {
+          "text": "屏",
+          "pinyin": "ping2",
+          "tone": 2,
+          "start": 19.4366,
+          "end": 19.5185
+        },
+        {
+          "text": "撞",
+          "pinyin": "zhuang4",
+          "tone": 4,
+          "start": 19.5065,
+          "end": 19.5972
+        },
+        {
+          "text": "红",
+          "pinyin": "hong2",
+          "tone": 2,
+          "start": 19.5852,
+          "end": 19.6679
+        },
+        {
+          "text": "。",
+          "pinyin": "",
+          "tone": 0,
+          "start": 19.6679,
+          "end": 19.6679
+        }
+      ]
+    },
+    {
+      "id": "a1_06_linus",
+      "emotion": "startled",
+      "text": "2005年工具断供，林纳斯暴怒两周，亲手搓出了Git！",
+      "start": 22.2579,
+      "end": 24.1137,
+      "chars": [
+        {
+          "text": "2005",
+          "pinyin": "2005",
+          "tone": 0,
+          "start": 22.2579,
+          "end": 22.378
+        },
+        {
+          "text": "年",
+          "pinyin": "nian2",
+          "tone": 2,
+          "start": 22.3677,
+          "end": 22.4517
+        },
+        {
+          "text": "工",
+          "pinyin": "gong1",
+          "tone": 1,
+          "start": 22.4413,
+          "end": 22.5252
+        },
+        {
+          "text": "具",
+          "pinyin": "ju4",
+          "tone": 4,
+          "start": 22.5149,
+          "end": 22.5926
+        },
+        {
+          "text": "断",
+          "pinyin": "duan4",
+          "tone": 4,
+          "start": 22.5822,
+          "end": 22.6652
+        },
+        {
+          "text": "供",
+          "pinyin": "gong1",
+          "tone": 1,
+          "start": 22.6549,
+          "end": 22.7371
+        },
+        {
+          "text": "，",
+          "pinyin": "",
+          "tone": 0,
+          "start": 22.7371,
+          "end": 22.7371
+        },
+        {
+          "text": "林",
+          "pinyin": "lin2",
+          "tone": 2,
+          "start": 22.8771,
+          "end": 22.96
+        },
+        {
+          "text": "纳",
+          "pinyin": "na4",
+          "tone": 4,
+          "start": 22.9497,
+          "end": 23.0251
+        },
+        {
+          "text": "斯",
+          "pinyin": "si1",
+          "tone": 1,
+          "start": 23.0148,
+          "end": 23.0881
+        },
+        {
+          "text": "暴",
+          "pinyin": "bao4",
+          "tone": 4,
+          "start": 23.0778,
+          "end": 23.1539
+        },
+        {
+          "text": "怒",
+          "pinyin": "nu4",
+          "tone": 4,
+          "start": 23.1435,
+          "end": 23.2155
+        },
+        {
+          "text": "两",
+          "pinyin": "liang3",
+          "tone": 3,
+          "start": 23.2051,
+          "end": 23.289
+        },
+        {
+          "text": "周",
+          "pinyin": "zhou1",
+          "tone": 1,
+          "start": 23.2787,
+          "end": 23.3537
+        },
+        {
+          "text": "，",
+          "pinyin": "",
+          "tone": 0,
+          "start": 23.3537,
+          "end": 23.3537
+        },
+        {
+          "text": "亲",
+          "pinyin": "qin1",
+          "tone": 1,
+          "start": 23.4937,
+          "end": 23.5784
+        },
+        {
+          "text": "手",
+          "pinyin": "shou3",
+          "tone": 3,
+          "start": 23.568,
+          "end": 23.6417
+        },
+        {
+          "text": "搓",
+          "pinyin": "cuo1",
+          "tone": 1,
+          "start": 23.6314,
+          "end": 23.7068
+        },
+        {
+          "text": "出",
+          "pinyin": "chu1",
+          "tone": 1,
+          "start": 23.6965,
+          "end": 23.771
+        },
+        {
+          "text": "了",
+          "pinyin": "le5",
+          "tone": 5,
+          "start": 23.7606,
+          "end": 23.8197
+        },
+        {
+          "text": "Git",
+          "pinyin": "Git",
+          "tone": 0,
+          "start": 23.8197,
+          "end": 23.8737
+        },
+        {
+          "text": "！",
+          "pinyin": "",
+          "tone": 0,
+          "start": 23.8737,
+          "end": 23.8737
+        }
+      ]
+    },
+    {
+      "id": "a1_07_dotgit",
+      "emotion": "excited",
+      "text": "Git把整座档案柜搬进本机，切分支只要零点一秒！",
+      "start": 26.5137,
+      "end": 28.3157,
+      "chars": [
+        {
+          "text": "Git",
+          "pinyin": "Git",
+          "tone": 0,
+          "start": 26.5137,
+          "end": 26.582
+        },
+        {
+          "text": "把",
+          "pinyin": "ba3",
+          "tone": 3,
+          "start": 26.5712,
+          "end": 26.6517
+        },
+        {
+          "text": "整",
+          "pinyin": "zheng3",
+          "tone": 3,
+          "start": 26.641,
+          "end": 26.7287
+        },
+        {
+          "text": "座",
+          "pinyin": "zuo4",
+          "tone": 4,
+          "start": 26.718,
+          "end": 26.8044
+        },
+        {
+          "text": "档",
+          "pinyin": "dang4",
+          "tone": 4,
+          "start": 26.7937,
+          "end": 26.88
+        },
+        {
+          "text": "案",
+          "pinyin": "an4",
+          "tone": 4,
+          "start": 26.8693,
+          "end": 26.9412
+        },
+        {
+          "text": "柜",
+          "pinyin": "gui4",
+          "tone": 4,
+          "start": 26.9305,
+          "end": 27.0094
+        },
+        {
+          "text": "搬",
+          "pinyin": "ban1",
+          "tone": 1,
+          "start": 26.9987,
+          "end": 27.0723
+        },
+        {
+          "text": "进",
+          "pinyin": "jin4",
+          "tone": 4,
+          "start": 27.0616,
+          "end": 27.1491
+        },
+        {
+          "text": "本",
+          "pinyin": "ben3",
+          "tone": 3,
+          "start": 27.1384,
+          "end": 27.2205
+        },
+        {
+          "text": "机",
+          "pinyin": "ji1",
+          "tone": 1,
+          "start": 27.2098,
+          "end": 27.2987
+        },
+        {
+          "text": "，",
+          "pinyin": "",
+          "tone": 0,
+          "start": 27.2987,
+          "end": 27.2987
+        },
+        {
+          "text": "切",
+          "pinyin": "qie4",
+          "tone": 4,
+          "start": 27.4387,
+          "end": 27.5208
+        },
+        {
+          "text": "分",
+          "pinyin": "fen1",
+          "tone": 1,
+          "start": 27.5101,
+          "end": 27.5982
+        },
+        {
+          "text": "支",
+          "pinyin": "zhi1",
+          "tone": 1,
+          "start": 27.5875,
+          "end": 27.6625
+        },
+        {
+          "text": "只",
+          "pinyin": "zhi3",
+          "tone": 3,
+          "start": 27.6518,
+          "end": 27.728
+        },
+        {
+          "text": "要",
+          "pinyin": "yao4",
+          "tone": 4,
+          "start": 27.7173,
+          "end": 27.7963
+        },
+        {
+          "text": "零",
+          "pinyin": "ling2",
+          "tone": 2,
+          "start": 27.7856,
+          "end": 27.8723
+        },
+        {
+          "text": "点",
+          "pinyin": "dian3",
+          "tone": 3,
+          "start": 27.8616,
+          "end": 27.943
+        },
+        {
+          "text": "一",
+          "pinyin": "yi1",
+          "tone": 1,
+          "start": 27.9323,
+          "end": 28.0128
+        },
+        {
+          "text": "秒",
+          "pinyin": "miao3",
+          "tone": 3,
+          "start": 28.0021,
+          "end": 28.0757
+        },
+        {
+          "text": "！",
+          "pinyin": "",
+          "tone": 0,
+          "start": 28.0757,
+          "end": 28.0757
+        }
+      ]
+    },
+    {
+      "id": "a1_08_compile",
+      "emotion": "normal",
+      "text": "可大项目编译要等半小时，切去修急Bug，桌面瞬间白编。",
+      "start": 30.5657,
+      "end": 32.8433,
+      "chars": [
+        {
+          "text": "可",
+          "pinyin": "ke3",
+          "tone": 3,
+          "start": 30.5657,
+          "end": 30.6531
+        },
+        {
+          "text": "大",
+          "pinyin": "da4",
+          "tone": 4,
+          "start": 30.6411,
+          "end": 30.7286
+        },
+        {
+          "text": "项",
+          "pinyin": "xiang4",
+          "tone": 4,
+          "start": 30.7166,
+          "end": 30.8049
+        },
+        {
+          "text": "目",
+          "pinyin": "mu4",
+          "tone": 4,
+          "start": 30.7929,
+          "end": 30.8873
+        },
+        {
+          "text": "编",
+          "pinyin": "bian1",
+          "tone": 1,
+          "start": 30.8753,
+          "end": 30.9714
+        },
+        {
+          "text": "译",
+          "pinyin": "yi4",
+          "tone": 4,
+          "start": 30.9594,
+          "end": 31.0442
+        },
+        {
+          "text": "要",
+          "pinyin": "yao4",
+          "tone": 4,
+          "start": 31.0322,
+          "end": 31.1133
+        },
+        {
+          "text": "等",
+          "pinyin": "deng3",
+          "tone": 3,
+          "start": 31.1013,
+          "end": 31.1844
+        },
+        {
+          "text": "半",
+          "pinyin": "ban4",
+          "tone": 4,
+          "start": 31.1724,
+          "end": 31.2646
+        },
+        {
+          "text": "小",
+          "pinyin": "xiao3",
+          "tone": 3,
+          "start": 31.2526,
+          "end": 31.35
+        },
+        {
+          "text": "时",
+          "pinyin": "shi2",
+          "tone": 2,
+          "start": 31.338,
+          "end": 31.423
+        },
+        {
+          "text": "，",
+          "pinyin": "",
+          "tone": 0,
+          "start": 31.423,
+          "end": 31.423
+        },
+        {
+          "text": "切",
+          "pinyin": "qie4",
+          "tone": 4,
+          "start": 31.563,
+          "end": 31.659
+        },
+        {
+          "text": "去",
+          "pinyin": "qu4",
+          "tone": 4,
+          "start": 31.647,
+          "end": 31.7314
+        },
+        {
+          "text": "修",
+          "pinyin": "xiu1",
+          "tone": 1,
+          "start": 31.7194,
+          "end": 31.8179
+        },
+        {
+          "text": "急",
+          "pinyin": "ji2",
+          "tone": 2,
+          "start": 31.8059,
+          "end": 31.9053
+        },
+        {
+          "text": "Bug",
+          "pinyin": "Bug",
+          "tone": 0,
+          "start": 31.9053,
+          "end": 31.9692
+        },
+        {
+          "text": "，",
+          "pinyin": "",
+          "tone": 0,
+          "start": 31.9692,
+          "end": 31.9692
+        },
+        {
+          "text": "桌",
+          "pinyin": "zhuo1",
+          "tone": 1,
+          "start": 32.1092,
+          "end": 32.1966
+        },
+        {
+          "text": "面",
+          "pinyin": "mian4",
+          "tone": 4,
+          "start": 32.1846,
+          "end": 32.2717
+        },
+        {
+          "text": "瞬",
+          "pinyin": "shun4",
+          "tone": 4,
+          "start": 32.2597,
+          "end": 32.359
+        },
+        {
+          "text": "间",
+          "pinyin": "jian1",
+          "tone": 1,
+          "start": 32.347,
+          "end": 32.4457
+        },
+        {
+          "text": "白",
+          "pinyin": "bai2",
+          "tone": 2,
+          "start": 32.4337,
+          "end": 32.5188
+        },
+        {
+          "text": "编",
+          "pinyin": "bian1",
+          "tone": 1,
+          "start": 32.5068,
+          "end": 32.6033
+        },
+        {
+          "text": "。",
+          "pinyin": "",
+          "tone": 0,
+          "start": 32.6033,
+          "end": 32.6033
+        }
+      ]
+    },
+    {
+      "id": "a1_09_worktree",
+      "emotion": "excited",
+      "text": "2015年官方推出工作树，一秒在旁边支起第二张折叠桌！",
+      "start": 35.2933,
+      "end": 37.2712,
+      "chars": [
+        {
+          "text": "2015",
+          "pinyin": "2015",
+          "tone": 0,
+          "start": 35.2933,
+          "end": 35.4178
+        },
+        {
+          "text": "年",
+          "pinyin": "nian2",
+          "tone": 2,
+          "start": 35.4071,
+          "end": 35.488
+        },
+        {
+          "text": "官",
+          "pinyin": "guan1",
+          "tone": 1,
+          "start": 35.4773,
+          "end": 35.5604
+        },
+        {
+          "text": "方",
+          "pinyin": "fang1",
+          "tone": 1,
+          "start": 35.5497,
+          "end": 35.6266
+        },
+        {
+          "text": "推",
+          "pinyin": "tui1",
+          "tone": 1,
+          "start": 35.6159,
+          "end": 35.7016
+        },
+        {
+          "text": "出",
+          "pinyin": "chu1",
+          "tone": 1,
+          "start": 35.6909,
+          "end": 35.7767
+        },
+        {
+          "text": "工",
+          "pinyin": "gong1",
+          "tone": 1,
+          "start": 35.766,
+          "end": 35.8461
+        },
+        {
+          "text": "作",
+          "pinyin": "zuo4",
+          "tone": 4,
+          "start": 35.8354,
+          "end": 35.9241
+        },
+        {
+          "text": "树",
+          "pinyin": "shu4",
+          "tone": 4,
+          "start": 35.9134,
+          "end": 35.9893
+        },
+        {
+          "text": "，",
+          "pinyin": "",
+          "tone": 0,
+          "start": 35.9893,
+          "end": 35.9893
+        },
+        {
+          "text": "一",
+          "pinyin": "yi1",
+          "tone": 1,
+          "start": 36.1293,
+          "end": 36.1998
+        },
+        {
+          "text": "秒",
+          "pinyin": "miao3",
+          "tone": 3,
+          "start": 36.1891,
+          "end": 36.2763
+        },
+        {
+          "text": "在",
+          "pinyin": "zai4",
+          "tone": 4,
+          "start": 36.2656,
+          "end": 36.3548
+        },
+        {
+          "text": "旁",
+          "pinyin": "pang2",
+          "tone": 2,
+          "start": 36.3441,
+          "end": 36.4165
+        },
+        {
+          "text": "边",
+          "pinyin": "bian1",
+          "tone": 1,
+          "start": 36.4058,
+          "end": 36.4835
+        },
+        {
+          "text": "支",
+          "pinyin": "zhi1",
+          "tone": 1,
+          "start": 36.4728,
+          "end": 36.5564
+        },
+        {
+          "text": "起",
+          "pinyin": "qi3",
+          "tone": 3,
+          "start": 36.5457,
+          "end": 36.6203
+        },
+        {
+          "text": "第",
+          "pinyin": "di4",
+          "tone": 4,
+          "start": 36.6096,
+          "end": 36.6832
+        },
+        {
+          "text": "二",
+          "pinyin": "er4",
+          "tone": 4,
+          "start": 36.6725,
+          "end": 36.7436
+        },
+        {
+          "text": "张",
+          "pinyin": "zhang1",
+          "tone": 1,
+          "start": 36.7329,
+          "end": 36.8105
+        },
+        {
+          "text": "折",
+          "pinyin": "zhe2",
+          "tone": 2,
+          "start": 36.7998,
+          "end": 36.882
+        },
+        {
+          "text": "叠",
+          "pinyin": "die2",
+          "tone": 2,
+          "start": 36.8713,
+          "end": 36.9562
+        },
+        {
+          "text": "桌",
+          "pinyin": "zhuo1",
+          "tone": 1,
+          "start": 36.9455,
+          "end": 37.0312
+        },
+        {
+          "text": "！",
+          "pinyin": "",
+          "tone": 0,
+          "start": 37.0312,
+          "end": 37.0312
+        }
+      ]
+    },
+    {
+      "id": "a1_10_dust",
+      "emotion": "squint",
+      "text": "结果这神器积灰十年——人类只有一双手，根本写不来两份！",
+      "start": 39.6712,
+      "end": 42.2817,
+      "chars": [
+        {
+          "text": "结",
+          "pinyin": "jie2",
+          "tone": 2,
+          "start": 39.6712,
+          "end": 39.765
+        },
+        {
+          "text": "果",
+          "pinyin": "guo3",
+          "tone": 3,
+          "start": 39.7514,
+          "end": 39.847
+        },
+        {
+          "text": "这",
+          "pinyin": "zhe4",
+          "tone": 4,
+          "start": 39.8333,
+          "end": 39.9433
+        },
+        {
+          "text": "神",
+          "pinyin": "shen2",
+          "tone": 2,
+          "start": 39.9297,
+          "end": 40.0282
+        },
+        {
+          "text": "器",
+          "pinyin": "qi4",
+          "tone": 4,
+          "start": 40.0146,
+          "end": 40.1169
+        },
+        {
+          "text": "积",
+          "pinyin": "ji1",
+          "tone": 1,
+          "start": 40.1033,
+          "end": 40.1997
+        },
+        {
+          "text": "灰",
+          "pinyin": "hui1",
+          "tone": 1,
+          "start": 40.1861,
+          "end": 40.2944
+        },
+        {
+          "text": "十",
+          "pinyin": "shi2",
+          "tone": 2,
+          "start": 40.2807,
+          "end": 40.3763
+        },
+        {
+          "text": "年",
+          "pinyin": "nian2",
+          "tone": 2,
+          "start": 40.3627,
+          "end": 40.4637
+        },
+        {
+          "text": "—",
+          "pinyin": "",
+          "tone": 0,
+          "start": 40.4637,
+          "end": 40.4637
+        },
+        {
+          "text": "—",
+          "pinyin": "",
+          "tone": 0,
+          "start": 40.5637,
+          "end": 40.5637
+        },
+        {
+          "text": "人",
+          "pinyin": "ren2",
+          "tone": 2,
+          "start": 40.6637,
+          "end": 40.7722
+        },
+        {
+          "text": "类",
+          "pinyin": "lei4",
+          "tone": 4,
+          "start": 40.7585,
+          "end": 40.8564
+        },
+        {
+          "text": "只",
+          "pinyin": "zhi3",
+          "tone": 3,
+          "start": 40.8428,
+          "end": 40.9383
+        },
+        {
+          "text": "有",
+          "pinyin": "you3",
+          "tone": 3,
+          "start": 40.9247,
+          "end": 41.0185
+        },
+        {
+          "text": "一",
+          "pinyin": "yi1",
+          "tone": 1,
+          "start": 41.0049,
+          "end": 41.1096
+        },
+        {
+          "text": "双",
+          "pinyin": "shuang1",
+          "tone": 1,
+          "start": 41.096,
+          "end": 41.2024
+        },
+        {
+          "text": "手",
+          "pinyin": "shou3",
+          "tone": 3,
+          "start": 41.1888,
+          "end": 41.2876
+        },
+        {
+          "text": "，",
+          "pinyin": "",
+          "tone": 0,
+          "start": 41.2876,
+          "end": 41.2876
+        },
+        {
+          "text": "根",
+          "pinyin": "gen1",
+          "tone": 1,
+          "start": 41.4276,
+          "end": 41.5285
+        },
+        {
+          "text": "本",
+          "pinyin": "ben3",
+          "tone": 3,
+          "start": 41.5149,
+          "end": 41.6112
+        },
+        {
+          "text": "写",
+          "pinyin": "xie3",
+          "tone": 3,
+          "start": 41.5976,
+          "end": 41.6983
+        },
+        {
+          "text": "不",
+          "pinyin": "bu4",
+          "tone": 4,
+          "start": 41.6846,
+          "end": 41.7783
+        },
+        {
+          "text": "来",
+          "pinyin": "lai2",
+          "tone": 2,
+          "start": 41.7647,
+          "end": 41.8646
+        },
+        {
+          "text": "两",
+          "pinyin": "liang3",
+          "tone": 3,
+          "start": 41.851,
+          "end": 41.9504
+        },
+        {
+          "text": "份",
+          "pinyin": "fen4",
+          "tone": 4,
+          "start": 41.9368,
+          "end": 42.0417
+        },
+        {
+          "text": "！",
+          "pinyin": "",
+          "tone": 0,
+          "start": 42.0417,
+          "end": 42.0417
+        }
+      ]
+    },
+    {
+      "id": "a1_11_2026ai",
+      "emotion": "startled",
+      "text": "直到今天，你突然多了五个同时狂敲代码的AI分身！",
+      "start": 45.0317,
+      "end": 46.7803,
+      "chars": [
+        {
+          "text": "直",
+          "pinyin": "zhi2",
+          "tone": 2,
+          "start": 45.0317,
+          "end": 45.118
+        },
+        {
+          "text": "到",
+          "pinyin": "dao4",
+          "tone": 4,
+          "start": 45.1076,
+          "end": 45.1867
+        },
+        {
+          "text": "今",
+          "pinyin": "jin1",
+          "tone": 1,
+          "start": 45.1764,
+          "end": 45.2552
+        },
+        {
+          "text": "天",
+          "pinyin": "tian1",
+          "tone": 1,
+          "start": 45.2448,
+          "end": 45.326
+        },
+        {
+          "text": "，",
+          "pinyin": "",
+          "tone": 0,
+          "start": 45.326,
+          "end": 45.326
+        },
+        {
+          "text": "你",
+          "pinyin": "ni3",
+          "tone": 3,
+          "start": 45.466,
+          "end": 45.5425
+        },
+        {
+          "text": "突",
+          "pinyin": "tu1",
+          "tone": 1,
+          "start": 45.5322,
+          "end": 45.6024
+        },
+        {
+          "text": "然",
+          "pinyin": "ran2",
+          "tone": 2,
+          "start": 45.5921,
+          "end": 45.6734
+        },
+        {
+          "text": "多",
+          "pinyin": "duo1",
+          "tone": 1,
+          "start": 45.6631,
+          "end": 45.7358
+        },
+        {
+          "text": "了",
+          "pinyin": "le5",
+          "tone": 5,
+          "start": 45.7255,
+          "end": 45.7774
+        },
+        {
+          "text": "五",
+          "pinyin": "wu3",
+          "tone": 3,
+          "start": 45.7671,
+          "end": 45.8366
+        },
+        {
+          "text": "个",
+          "pinyin": "ge4",
+          "tone": 4,
+          "start": 45.8263,
+          "end": 45.9008
+        },
+        {
+          "text": "同",
+          "pinyin": "tong2",
+          "tone": 2,
+          "start": 45.8905,
+          "end": 45.9726
+        },
+        {
+          "text": "时",
+          "pinyin": "shi2",
+          "tone": 2,
+          "start": 45.9622,
+          "end": 46.0465
+        },
+        {
+          "text": "狂",
+          "pinyin": "kuang2",
+          "tone": 2,
+          "start": 46.0361,
+          "end": 46.1068
+        },
+        {
+          "text": "敲",
+          "pinyin": "qiao1",
+          "tone": 1,
+          "start": 46.0965,
+          "end": 46.1822
+        },
+        {
+          "text": "代",
+          "pinyin": "dai4",
+          "tone": 4,
+          "start": 46.1719,
+          "end": 46.2418
+        },
+        {
+          "text": "码",
+          "pinyin": "ma3",
+          "tone": 3,
+          "start": 46.2315,
+          "end": 46.3041
+        },
+        {
+          "text": "的",
+          "pinyin": "de5",
+          "tone": 5,
+          "start": 46.2938,
+          "end": 46.3517
+        },
+        {
+          "text": "AI",
+          "pinyin": "AI",
+          "tone": 0,
+          "start": 46.3517,
+          "end": 46.4057
+        },
+        {
+          "text": "分",
+          "pinyin": "fen1",
+          "tone": 1,
+          "start": 46.3954,
+          "end": 46.4696
+        },
+        {
+          "text": "身",
+          "pinyin": "shen1",
+          "tone": 1,
+          "start": 46.4593,
+          "end": 46.5403
+        },
+        {
+          "text": "！",
+          "pinyin": "",
+          "tone": 0,
+          "start": 46.5403,
+          "end": 46.5403
+        }
+      ]
+    },
+    {
+      "id": "a1_12_clash",
+      "emotion": "startled",
+      "text": "五个AI挤进同一个文件夹，一秒钟就把代码改得稀巴烂。",
+      "start": 49.0303,
+      "end": 50.9409,
+      "chars": [
+        {
+          "text": "五",
+          "pinyin": "wu3",
+          "tone": 3,
+          "start": 49.0303,
+          "end": 49.1019
+        },
+        {
+          "text": "个",
+          "pinyin": "ge4",
+          "tone": 4,
+          "start": 49.0916,
+          "end": 49.1671
+        },
+        {
+          "text": "AI",
+          "pinyin": "AI",
+          "tone": 0,
+          "start": 49.1671,
+          "end": 49.2211
+        },
+        {
+          "text": "挤",
+          "pinyin": "ji3",
+          "tone": 3,
+          "start": 49.2108,
+          "end": 49.2949
+        },
+        {
+          "text": "进",
+          "pinyin": "jin4",
+          "tone": 4,
+          "start": 49.2845,
+          "end": 49.3574
+        },
+        {
+          "text": "同",
+          "pinyin": "tong2",
+          "tone": 2,
+          "start": 49.3471,
+          "end": 49.4269
+        },
+        {
+          "text": "一",
+          "pinyin": "yi1",
+          "tone": 1,
+          "start": 49.4166,
+          "end": 49.4859
+        },
+        {
+          "text": "个",
+          "pinyin": "ge4",
+          "tone": 4,
+          "start": 49.4756,
+          "end": 49.5471
+        },
+        {
+          "text": "文",
+          "pinyin": "wen2",
+          "tone": 2,
+          "start": 49.5368,
+          "end": 49.6128
+        },
+        {
+          "text": "件",
+          "pinyin": "jian4",
+          "tone": 4,
+          "start": 49.6025,
+          "end": 49.6803
+        },
+        {
+          "text": "夹",
+          "pinyin": "jia1",
+          "tone": 1,
+          "start": 49.67,
+          "end": 49.7511
+        },
+        {
+          "text": "，",
+          "pinyin": "",
+          "tone": 0,
+          "start": 49.7511,
+          "end": 49.7511
+        },
+        {
+          "text": "一",
+          "pinyin": "yi1",
+          "tone": 1,
+          "start": 49.8911,
+          "end": 49.9588
+        },
+        {
+          "text": "秒",
+          "pinyin": "miao3",
+          "tone": 3,
+          "start": 49.9484,
+          "end": 50.0288
+        },
+        {
+          "text": "钟",
+          "pinyin": "zhong1",
+          "tone": 1,
+          "start": 50.0185,
+          "end": 50.0921
+        },
+        {
+          "text": "就",
+          "pinyin": "jiu4",
+          "tone": 4,
+          "start": 50.0818,
+          "end": 50.1684
+        },
+        {
+          "text": "把",
+          "pinyin": "ba3",
+          "tone": 3,
+          "start": 50.158,
+          "end": 50.2383
+        },
+        {
+          "text": "代",
+          "pinyin": "dai4",
+          "tone": 4,
+          "start": 50.228,
+          "end": 50.2989
+        },
+        {
+          "text": "码",
+          "pinyin": "ma3",
+          "tone": 3,
+          "start": 50.2885,
+          "end": 50.3712
+        },
+        {
+          "text": "改",
+          "pinyin": "gai3",
+          "tone": 3,
+          "start": 50.3609,
+          "end": 50.4338
+        },
+        {
+          "text": "得",
+          "pinyin": "de2",
+          "tone": 2,
+          "start": 50.4234,
+          "end": 50.5008
+        },
+        {
+          "text": "稀",
+          "pinyin": "xi1",
+          "tone": 1,
+          "start": 50.4904,
+          "end": 50.5695
+        },
+        {
+          "text": "巴",
+          "pinyin": "ba1",
+          "tone": 1,
+          "start": 50.5591,
+          "end": 50.63
+        },
+        {
+          "text": "烂",
+          "pinyin": "lan4",
+          "tone": 4,
+          "start": 50.6196,
+          "end": 50.7009
+        },
+        {
+          "text": "。",
+          "pinyin": "",
+          "tone": 0,
+          "start": 50.7009,
+          "end": 50.7009
+        }
+      ]
+    },
+    {
+      "id": "a1_13_unfold",
+      "emotion": "excited",
+      "text": "积灰十年的折叠桌瞬间觉醒，啪啪展开五张平行工位：",
+      "start": 53.3409,
+      "end": 55.9585,
+      "chars": [
+        {
+          "text": "积",
+          "pinyin": "ji1",
+          "tone": 1,
+          "start": 53.3409,
+          "end": 53.4253
+        },
+        {
+          "text": "灰",
+          "pinyin": "hui1",
+          "tone": 1,
+          "start": 53.4146,
+          "end": 53.4939
+        },
+        {
+          "text": "十",
+          "pinyin": "shi2",
+          "tone": 2,
+          "start": 53.4832,
+          "end": 53.5639
+        },
+        {
+          "text": "年",
+          "pinyin": "nian2",
+          "tone": 2,
+          "start": 53.5532,
+          "end": 53.6346
+        },
+        {
+          "text": "的",
+          "pinyin": "de5",
+          "tone": 5,
+          "start": 53.6239,
+          "end": 53.6834
+        },
+        {
+          "text": "折",
+          "pinyin": "zhe2",
+          "tone": 2,
+          "start": 53.6727,
+          "end": 53.7544
+        },
+        {
+          "text": "叠",
+          "pinyin": "die2",
+          "tone": 2,
+          "start": 53.7437,
+          "end": 53.8224
+        },
+        {
+          "text": "桌",
+          "pinyin": "zhuo1",
+          "tone": 1,
+          "start": 53.8117,
+          "end": 53.8992
+        },
+        {
+          "text": "瞬",
+          "pinyin": "shun4",
+          "tone": 4,
+          "start": 53.8885,
+          "end": 53.9759
+        },
+        {
+          "text": "间",
+          "pinyin": "jian1",
+          "tone": 1,
+          "start": 53.9652,
+          "end": 54.0545
+        },
+        {
+          "text": "觉",
+          "pinyin": "jue2",
+          "tone": 2,
+          "start": 54.0438,
+          "end": 54.1252
+        },
+        {
+          "text": "醒",
+          "pinyin": "xing3",
+          "tone": 3,
+          "start": 54.1145,
+          "end": 54.1904
+        },
+        {
+          "text": "，",
+          "pinyin": "",
+          "tone": 0,
+          "start": 54.1904,
+          "end": 54.1904
+        },
+        {
+          "text": "啪",
+          "pinyin": "pa1",
+          "tone": 1,
+          "start": 54.3304,
+          "end": 54.4146
+        },
+        {
+          "text": "啪",
+          "pinyin": "pa1",
+          "tone": 1,
+          "start": 54.4039,
+          "end": 54.4821
+        },
+        {
+          "text": "展",
+          "pinyin": "zhan3",
+          "tone": 3,
+          "start": 54.4714,
+          "end": 54.5566
+        },
+        {
+          "text": "开",
+          "pinyin": "kai1",
+          "tone": 1,
+          "start": 54.5459,
+          "end": 54.6315
+        },
+        {
+          "text": "五",
+          "pinyin": "wu3",
+          "tone": 3,
+          "start": 54.6207,
+          "end": 54.7011
+        },
+        {
+          "text": "张",
+          "pinyin": "zhang1",
+          "tone": 1,
+          "start": 54.6904,
+          "end": 54.7711
+        },
+        {
+          "text": "平",
+          "pinyin": "ping2",
+          "tone": 2,
+          "start": 54.7604,
+          "end": 54.8433
+        },
+        {
+          "text": "行",
+          "pinyin": "xing2",
+          "tone": 2,
+          "start": 54.8326,
+          "end": 54.911
+        },
+        {
+          "text": "工",
+          "pinyin": "gong1",
+          "tone": 1,
+          "start": 54.9002,
+          "end": 54.9753
+        },
+        {
+          "text": "位",
+          "pinyin": "wei4",
+          "tone": 4,
+          "start": 54.9646,
+          "end": 55.0425
+        },
+        {
+          "text": "：",
+          "pinyin": "",
+          "tone": 0,
+          "start": 55.0425,
+          "end": 55.0425
+        },
+        {
+          "text": "⟪♪⟫",
+          "pinyin": "gibberlink",
+          "tone": -1,
+          "start": 55.2525,
+          "end": 55.8985,
+          "is_gibberlink": true
+        }
+      ]
+    },
+    {
+      "id": "a1_14_harvest",
+      "emotion": "normal",
+      "text": "每个AI各占一桌互不打架，干完活一秒优雅撤桌。",
+      "start": 58.4585,
+      "end": 60.37,
+      "chars": [
+        {
+          "text": "每",
+          "pinyin": "mei3",
+          "tone": 3,
+          "start": 58.4585,
+          "end": 58.5498
+        },
+        {
+          "text": "个",
+          "pinyin": "ge4",
+          "tone": 4,
+          "start": 58.5378,
+          "end": 58.6256
+        },
+        {
+          "text": "AI",
+          "pinyin": "AI",
+          "tone": 0,
+          "start": 58.6256,
+          "end": 58.6895
+        },
+        {
+          "text": "各",
+          "pinyin": "ge4",
+          "tone": 4,
+          "start": 58.6775,
+          "end": 58.7648
+        },
+        {
+          "text": "占",
+          "pinyin": "zhan4",
+          "tone": 4,
+          "start": 58.7528,
+          "end": 58.8473
+        },
+        {
+          "text": "一",
+          "pinyin": "yi1",
+          "tone": 1,
+          "start": 58.8354,
+          "end": 58.927
+        },
+        {
+          "text": "桌",
+          "pinyin": "zhuo1",
+          "tone": 1,
+          "start": 58.915,
+          "end": 59.005
+        },
+        {
+          "text": "互",
+          "pinyin": "hu4",
+          "tone": 4,
+          "start": 58.993,
+          "end": 59.0783
+        },
+        {
+          "text": "不",
+          "pinyin": "bu4",
+          "tone": 4,
+          "start": 59.0663,
+          "end": 59.1617
+        },
+        {
+          "text": "打",
+          "pinyin": "da3",
+          "tone": 3,
+          "start": 59.1497,
+          "end": 59.2409
+        },
+        {
+          "text": "架",
+          "pinyin": "jia4",
+          "tone": 4,
+          "start": 59.2289,
+          "end": 59.313
+        },
+        {
+          "text": "，",
+          "pinyin": "",
+          "tone": 0,
+          "start": 59.313,
+          "end": 59.313
+        },
+        {
+          "text": "干",
+          "pinyin": "gan4",
+          "tone": 4,
+          "start": 59.453,
+          "end": 59.5416
+        },
+        {
+          "text": "完",
+          "pinyin": "wan2",
+          "tone": 2,
+          "start": 59.5296,
+          "end": 59.619
+        },
+        {
+          "text": "活",
+          "pinyin": "huo2",
+          "tone": 2,
+          "start": 59.6071,
+          "end": 59.6912
+        },
+        {
+          "text": "一",
+          "pinyin": "yi1",
+          "tone": 1,
+          "start": 59.6792,
+          "end": 59.7621
+        },
+        {
+          "text": "秒",
+          "pinyin": "miao3",
+          "tone": 3,
+          "start": 59.7501,
+          "end": 59.8314
+        },
+        {
+          "text": "优",
+          "pinyin": "you1",
+          "tone": 1,
+          "start": 59.8194,
+          "end": 59.9011
+        },
+        {
+          "text": "雅",
+          "pinyin": "ya3",
+          "tone": 3,
+          "start": 59.8891,
+          "end": 59.98
+        },
+        {
+          "text": "撤",
+          "pinyin": "che4",
+          "tone": 4,
+          "start": 59.968,
+          "end": 60.0572
+        },
+        {
+          "text": "桌",
+          "pinyin": "zhuo1",
+          "tone": 1,
+          "start": 60.0452,
+          "end": 60.13
+        },
+        {
+          "text": "。",
+          "pinyin": "",
+          "tone": 0,
+          "start": 60.13,
+          "end": 60.13
+        }
+      ]
+    },
+    {
+      "id": "a1_15_toolbox",
+      "emotion": "excited",
+      "text": "红笔与闪电折叠桌，第一件保命法器，稳稳入箱！",
+      "start": 62.62,
+      "end": 64.4494,
+      "chars": [
+        {
+          "text": "红",
+          "pinyin": "hong2",
+          "tone": 2,
+          "start": 62.62,
+          "end": 62.7052
+        },
+        {
+          "text": "笔",
+          "pinyin": "bi3",
+          "tone": 3,
+          "start": 62.6945,
+          "end": 62.7738
+        },
+        {
+          "text": "与",
+          "pinyin": "yu3",
+          "tone": 3,
+          "start": 62.7631,
+          "end": 62.84
+        },
+        {
+          "text": "闪",
+          "pinyin": "shan3",
+          "tone": 3,
+          "start": 62.8293,
+          "end": 62.9054
+        },
+        {
+          "text": "电",
+          "pinyin": "dian4",
+          "tone": 4,
+          "start": 62.8947,
+          "end": 62.9685
+        },
+        {
+          "text": "折",
+          "pinyin": "zhe2",
+          "tone": 2,
+          "start": 62.9578,
+          "end": 63.0391
+        },
+        {
+          "text": "叠",
+          "pinyin": "die2",
+          "tone": 2,
+          "start": 63.0284,
+          "end": 63.1013
+        },
+        {
+          "text": "桌",
+          "pinyin": "zhuo1",
+          "tone": 1,
+          "start": 63.0906,
+          "end": 63.1678
+        },
+        {
+          "text": "，",
+          "pinyin": "",
+          "tone": 0,
+          "start": 63.1678,
+          "end": 63.1678
+        },
+        {
+          "text": "第",
+          "pinyin": "di4",
+          "tone": 4,
+          "start": 63.3078,
+          "end": 63.3834
+        },
+        {
+          "text": "一",
+          "pinyin": "yi1",
+          "tone": 1,
+          "start": 63.3727,
+          "end": 63.4433
+        },
+        {
+          "text": "件",
+          "pinyin": "jian4",
+          "tone": 4,
+          "start": 63.4326,
+          "end": 63.5142
+        },
+        {
+          "text": "保",
+          "pinyin": "bao3",
+          "tone": 3,
+          "start": 63.5035,
+          "end": 63.5835
+        },
+        {
+          "text": "命",
+          "pinyin": "ming4",
+          "tone": 4,
+          "start": 63.5728,
+          "end": 63.6537
+        },
+        {
+          "text": "法",
+          "pinyin": "fa3",
+          "tone": 3,
+          "start": 63.643,
+          "end": 63.7188
+        },
+        {
+          "text": "器",
+          "pinyin": "qi4",
+          "tone": 4,
+          "start": 63.7081,
+          "end": 63.7896
+        },
+        {
+          "text": "，",
+          "pinyin": "",
+          "tone": 0,
+          "start": 63.7896,
+          "end": 63.7896
+        },
+        {
+          "text": "稳",
+          "pinyin": "wen3",
+          "tone": 3,
+          "start": 63.9296,
+          "end": 64.0081
+        },
+        {
+          "text": "稳",
+          "pinyin": "wen3",
+          "tone": 3,
+          "start": 63.9974,
+          "end": 64.0717
+        },
+        {
+          "text": "入",
+          "pinyin": "ru4",
+          "tone": 4,
+          "start": 64.061,
+          "end": 64.1372
+        },
+        {
+          "text": "箱",
+          "pinyin": "xiang1",
+          "tone": 1,
+          "start": 64.1265,
+          "end": 64.2094
+        },
+        {
+          "text": "！",
+          "pinyin": "",
+          "tone": 0,
+          "start": 64.2094,
+          "end": 64.2094
+        }
+      ]
+    }
+  ]
+}

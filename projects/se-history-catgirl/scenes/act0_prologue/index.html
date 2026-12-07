@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>序幕 · 一只贴在日记本里的飞蛾，和五个发光的分身</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;background:#0f1529;overflow:hidden}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #stage{display:block;width:min(100vw,177.7778vh);height:min(56.25vw,100vh);image-rendering:pixelated;background:#0f1529}
+  .pre{position:absolute;left:-9999px;top:-9999px;width:2px;height:2px;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="stage" width="1280" height="720"></canvas></div>
+<div class="pre">
+  <img id="sp_neutral" src="../../assets/sprites/neutral.png" alt="">
+  <img id="sp_blink" src="../../assets/sprites/blink.png" alt="">
+  <img id="sp_explaining" src="../../assets/sprites/explaining.png" alt="">
+  <img id="sp_cheerful_point" src="../../assets/sprites/cheerful_point.png" alt="">
+  <img id="sp_surprised" src="../../assets/sprites/surprised.png" alt="">
+  <img id="sp_wave_hello" src="../../assets/sprites/wave_hello.png" alt="">
+  <img id="sp_wink_deadpan" src="../../assets/sprites/wink_deadpan.png" alt="">
+</div>
+<script>
+/* =======================================================================
+   序幕《一只贴在日记本里的飞蛾，和五个发光的分身》
+   零依赖 / 零网络请求 / 1280x720 / 纯 rAF + performance.now()
+   可选 seekTo(tSec) 供 tools/capture.mjs 虚拟时钟逐帧录制
+   色彩：方案 A「东京星夜」；朱红只留给踩坑瞬间的坑口闪光
+   文字：主画布 1× 原生绘制（不放大），像素舞台走 320x180 缓冲 4× 最近邻
+   节奏：10 张卡，总长 42.862 秒，每卡说完稳稳停留到下一卡开始
+   ======================================================================= */
+(() => {
+'use strict';
+
+/* ---------- 舞台 ---------- */
+const W = 1280, H = 720, PW = 320, PH = 180, PS = 4;
+const cv = document.getElementById('stage');
+const ctx = cv.getContext('2d');
+const buf = document.createElement('canvas'); buf.width = PW; buf.height = PH;
+const g = buf.getContext('2d');
+g.imageSmoothingEnabled = false;
+
+/* ---------- 字幕/时间真源（由 cues.json + dialogue.json 精简内联） ---------- */
+const CUES = {"dur":42.862,"lines":[{"id":"p01_1947","sprite":"explaining","start":0,"end":2.0888,"chars":[["1947",0,0.1398],["年",0.1278,0.2233],["，",0.2233,0.2233],["一",0.3633,0.4549],["间",0.4429,0.5322],["机",0.5202,0.6101],["房",0.5981,0.6832],["里",0.6712,0.7595],["，",0.7595,0.7595],["人",0.8995,0.993],["们",0.981,1.0482],["贴",1.0362,1.123],["起",1.111,1.2103],["了",1.1983,1.2563],["一",1.2444,1.3325],["只",1.3205,1.4146],["烤",1.4026,1.4885],["焦",1.4766,1.5757],["的",1.5637,1.6247],["小",1.6127,1.6963],["飞",1.6844,1.7691],["蛾",1.7571,1.8488],["。",1.8488,1.8488]]},{"id":"p02_2026","sprite":"cheerful_point","start":4.0388,"end":5.8964,"chars":[["快",4.0388,4.1121],["进",4.1014,4.1877],["八",4.177,4.2611],["十",4.2504,4.3289],["年",4.3182,4.3912],["到",4.3805,4.4629],["今",4.4522,4.5268],["天",4.5161,4.5991],["，",4.5991,4.5991],["安",4.7391,4.8183],["静",4.8076,4.8866],["书",4.8759,4.9575],["桌",4.9468,5.0266],["后",5.0159,5.1021],["却",5.0914,5.1739],["亮",5.1632,5.2451],["起",5.2344,5.3111],["五",5.3004,5.3817],["个",5.371,5.4507],["AI",5.4507,5.5069],["分",5.4962,5.5831],["身",5.5724,5.6564],["！",5.6564,5.6564]]},{"id":"p03_chatter","sprite":"explaining","start":8.1464,"end":10.5571,"chars":[["你",8.1464,8.2288],["端",8.2181,8.3017],["着",8.291,8.3502],["咖",8.3395,8.4192],["啡",8.4085,8.4947],["定",8.484,8.5693],["方",8.5585,8.6352],["向",8.6245,8.7093],["，",8.7093,8.7093],["十",8.8493,8.9298],["只",8.9191,9.0085],["发",8.9978,9.0746],["光",9.0639,9.1376],["的",9.1268,9.1781],["手",9.1674,9.2505],["同",9.2398,9.3264],["时",9.3157,9.3965],["狂",9.3858,9.4714],["敲",9.4607,9.5377],["代",9.527,9.6124],["码",9.6017,9.679],["：",9.679,9.679],["⟪♪⟫",9.889,10.4971]]},{"id":"p04_myth","sprite":"neutral","start":12.7071,"end":14.6748,"chars":[["很",12.7071,12.7922],["多",12.7802,12.8672],["人",12.8552,12.9518],["以",12.9398,13.0206],["为",13.0086,13.0918],["，",13.0918,13.0918],["今",13.2318,13.3281],["天",13.3161,13.4026],["的",13.3906,13.4575],["“",13.4575,13.4575],["氛",13.4455,13.5286],["围",13.5166,13.6036],["编",13.5916,13.6881],["程",13.6761,13.7742],["”",13.7742,13.7742],["是",13.7622,13.8544],["凭",13.8424,13.9251],["空",13.9131,13.9966],["变",13.9846,14.0682],["出",14.0562,14.1466],["来",14.1346,14.2153],["的",14.2033,14.2677],["魔",14.2557,14.3485],["法",14.3366,14.4348],["。",14.4348,14.4348]]},{"id":"p05_boomerang","sprite":"explaining","start":16.5748,"end":18.6149,"chars":[["其",16.5748,16.6728],["实",16.6608,16.7439],["翻",16.7319,16.8226],["开",16.8106,16.8925],["五",16.8805,16.9571],["十",16.9451,17.0384],["年",17.0264,17.1156],["的",17.1037,17.1678],["老",17.1559,17.251],["账",17.239,17.327],["本",17.315,17.4],["，",17.4,17.4],["你",17.54,17.6292],["会",17.6172,17.7052],["撞",17.6932,17.7798],["见",17.7678,17.8653],["一",17.8533,17.9416],["个",17.9296,18.0191],["神",18.0071,18.0987],["奇",18.0867,18.1806],["回",18.1686,18.2559],["旋",18.2439,18.3356],["镖",18.3237,18.4149],["—",18.4149,18.4149],["—",18.5149,18.5149]]},{"id":"p06_pain","sprite":"wink_deadpan","start":20.7649,"end":23.322,"chars":[["过",20.7649,20.8567],["去",20.8431,20.9511],["半",20.9375,21.0431],["个",21.0294,21.1216],["世",21.108,21.2183],["纪",21.2047,21.2992],["，",21.2992,21.2992],["老",21.4392,21.5446],["程",21.531,21.6279],["序",21.6143,21.7247],["员",21.7111,21.8148],["每",21.8012,21.9106],["踩",21.897,21.997],["一",21.9834,22.0793],["次",22.0657,22.1592],["大",22.1455,22.2379],["坑",22.2242,22.3207],["，",22.3207,22.3207],["就",22.4607,22.5548],["造",22.5412,22.6524],["件",22.6388,22.7407],["保",22.7271,22.8187],["命",22.8051,22.9146],["法",22.901,22.9994],["器",22.9858,23.082],["。",23.082,23.082]]},{"id":"p07_giants","sprite":"neutral","start":25.772,"end":27.7653,"chars":[["这",25.772,25.8701],["五",25.8581,25.944],["件",25.932,26.0188],["重",26.0068,26.0964],["型",26.0844,26.1674],["护",26.1554,26.252],["具",26.24,26.3303],["，",26.3303,26.3303],["当",26.4703,26.5538],["年",26.5418,26.6246],["原",26.6126,26.69],["本",26.678,26.7594],["是",26.7474,26.8411],["给",26.8291,26.9242],["几",26.9122,27.0033],["百",26.9913,27.0875],["人",27.0755,27.1653],["大",27.1533,27.2354],["厂",27.2234,27.315],["准",27.303,27.3994],["备",27.3874,27.4794],["的",27.4674,27.5253],["。",27.5253,27.5253]]},{"id":"p08_twist","sprite":"cheerful_point","start":29.8153,"end":31.5044,"chars":[["万",29.8153,29.8917],["万",29.881,29.9607],["没",29.95,30.0233],["想",30.0126,30.0967],["到",30.086,30.169],["，",30.169,30.169],["今",30.309,30.3942],["天",30.3835,30.4647],["全",30.454,30.5303],["扣",30.5196,30.5975],["在",30.5868,30.6706],["了",30.6599,30.7189],["“",30.7189,30.7189],["一",30.7082,30.778],["人",30.7673,30.8555],["带",30.8448,30.93],["AI",30.93,30.9863],["军",30.9756,31.0525],["团",31.0418,31.1279],["”",31.1279,31.1279],["身",31.1172,31.2006],["上",31.1899,31.2644],["！",31.2644,31.2644]]},{"id":"p09_toolbox","sprite":"explaining","start":34.0044,"end":36.1783,"chars":[["接",34.0044,34.096],["下",34.084,34.1782],["来",34.1662,34.2508],["每",34.2388,34.3331],["讲",34.3211,34.4172],["完",34.4052,34.487],["一",34.475,34.5589],["幕",34.5469,34.6401],["，",34.6401,34.6401],["法",34.7801,34.8724],["器",34.8605,34.9549],["就",34.9429,35.0344],["会",35.0224,35.1076],["缩",35.0956,35.1787],["进",35.1667,35.2551],["这",35.2431,35.3307],["只",35.3188,35.4147],["五",35.4027,35.4822],["格",35.4702,35.5568],["透",35.5449,35.6329],["明",35.6209,35.7072],["工",35.6952,35.7801],["具",35.7681,35.854],["箱",35.842,35.9383],["。",35.9383,35.9383]]},{"id":"p10_launch","sprite":"wave_hello","start":38.4283,"end":40.212,"chars":[["坐",38.4283,38.5117],["稳",38.501,38.5788],["啦",38.5681,38.627],["！",38.627,38.627],["我",38.867,38.9406],["是",38.9299,39.0054],["Hajimi",39.0054,39.1178],["，",39.1178,39.1178],["带",39.2578,39.3385],["你",39.3278,39.4118],["开",39.4011,39.4765],["启",39.4658,39.5551],["《",39.5551,39.5551],["五",39.5444,39.6264],["十",39.6157,39.6949],["年",39.6842,39.7649],["造",39.7542,39.841],["墙",39.8303,39.9073],["史",39.8966,39.972],["》",39.972,39.972],["！",39.972,39.972]]}]};
+const DUR = CUES.dur;
+for (let i = 0; i < CUES.lines.length; i++) CUES.lines[i].hold = i + 1 < CUES.lines.length ? CUES.lines[i + 1].start : DUR;
+
+/* ---------- 数学小工具 ---------- */
+const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = t => t * t * (3 - 2 * t);
+const eout = t => 1 - Math.pow(1 - t, 3);
+const eback = t => { const c = 1.9; const u = t - 1; return 1 + (c + 1) * u * u * u + c * u * u; };
+const pop = (t, a, d = 0.16) => { const p = seg(t, a, a + d); return p <= 0 ? 0 : eback(p); };
+const win = (t, a, b, fi = 0.08, fo = 0.08) => clamp((t - a) / fi) * clamp((b - t) / fo);
+const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const mixc = (c1, c2, t) => [0, 1, 2].map(i => Math.round(lerp(c1[i], c2[i], t)));
+const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+
+/* ---------- 文字（主画布 1× 原生绘制：每个汉字都锐利，不做半尺寸放大） ---------- */
+const FONT_CJK = '"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","WenQuanYi Micro Hei",sans-serif';
+const FONT_MONO = '"Cascadia Mono","Consolas","Courier New",monospace';
+const meas = document.createElement('canvas').getContext('2d');
+const glyphCache = new Map();
+const fontOf = (S, weight, mono) => `${weight || 'bold'} ${S}px ${mono ? FONT_MONO : FONT_CJK}`;
+
+function glyph(ch, S, col, stroke, mono, weight) {
+  const key = ch + '|' + S + '|' + col + '|' + stroke + '|' + mono + '|' + weight;
+  let c = glyphCache.get(key);
+  if (c) return c;
+  const f = fontOf(S, weight, mono);
+  meas.font = f;
+  const adv = meas.measureText(ch).width;
+  const w = Math.max(1, Math.ceil(adv)), h = Math.ceil(S * 1.45);
+  c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2;
+  const q = c.getContext('2d');
+  q.font = f; q.textBaseline = 'top';
+  if (stroke) { q.lineWidth = Math.max(4, S / 3); q.strokeStyle = stroke; q.lineJoin = 'round'; q.strokeText(ch, 1, 1); }
+  q.fillStyle = col; q.fillText(ch, 1, 1);
+  c._adv = adv;
+  glyphCache.set(key, c);
+  if (glyphCache.size > 4000) glyphCache.clear();
+  return c;
+}
+function measure(s, S, mono, weight) { meas.font = fontOf(S, weight, mono); return meas.measureText(s).width; }
+
+/** 在主画布上写字。S = 屏幕上的字高（像素），1× 原生绘制。返回文字宽度。 */
+function txt(s, x, y, S, col, o = {}) {
+  const mono = !!o.mono, weight = o.weight || 'bold', stroke = o.stroke || null;
+  const adv = measure(s, S, mono, weight);
+  let dx = x, dy = y;
+  if (o.align === 'center') dx = x - adv / 2; else if (o.align === 'right') dx = x - adv;
+  if (o.valign === 'middle') dy = y - S * 0.72; else if (o.valign === 'bottom') dy = y - S * 1.45;
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  for (const ch of s) {
+    const c = glyph(ch, S, col, stroke, mono, weight);
+    ctx.drawImage(c, Math.round(dx) - 1, Math.round(dy) - 1);
+    dx += c._adv;
+  }
+  return adv;
+}
+
+/* ---------- 色彩圣经 · 方案 A「东京星夜」 ---------- */
+const C = {
+  n0: '#0f1529', n1: '#1c284c', n2: '#384b7a',
+  panel: 'rgba(16,22,40,0.93)', panelSolid: '#141a30',
+  line: '#6ca0f6', line2: '#5473b8',
+  cream: '#f1f4ff', dim: '#9aa7cc',
+  coral: '#f27999', amber: '#f0c06c', mint: '#63d2b9', lav: '#b38ef6',
+  red: '#f05264', redLo: '#99283a',
+  paper: '#f5f2ea', paperLo: '#cdd4e8', paperInk: '#1f2842',
+  grey: '#9fb0cf', greyHi: '#dce6fa', greyLo: '#5c6b8c',
+  ink: '#0f1529', lamp: '#ffe79e',
+};
+const PAL = ['#6ca0f6', '#63d2b9', '#b38ef6', '#f27999', '#f0c06c', '#7dc4f6', '#8fd18b', '#e6947c'];
+const AGENT = [C.line, C.mint, C.lav, C.coral, C.amber];
+const SLOT_NAME = ['折叠桌', '集装箱', '灰砖锁', 'USB-C', '红绿灯'];
+
+/* ---------- 像素绘制小工具（全部落在 320x180 缓冲里） ---------- */
+function R(x, y, w, h, col) {
+  w = Math.round(w); h = Math.round(h);
+  if (w <= 0 || h <= 0) return;
+  g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), w, h);
+}
+function FR(x, y, w, h, col) {
+  if (w <= 0 || h <= 0) return;
+  g.fillStyle = col;
+  g.fillRect(x, y, w, 1); g.fillRect(x, y + h - 1, w, 1); g.fillRect(x, y, 1, h); g.fillRect(x + w - 1, y, 1, h);
+}
+function DOT(x, y, col) { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), 1, 1); }
+function CIRC(cx, cy, r, col) {
+  if (r <= 0) return;
+  g.fillStyle = col;
+  for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) if (i * i + j * j <= r * r + r * 0.7) g.fillRect(cx + i, cy + j, 1, 1);
+}
+function LINE(x0, y0, x1, y1, col) {
+  x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+  const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let e = dx - dy; g.fillStyle = col;
+  for (let n = 0; n < 2000; n++) {
+    g.fillRect(x0, y0, 1, 1);
+    if (x0 === x1 && y0 === y1) break;
+    const e2 = 2 * e;
+    if (e2 > -dy) { e -= dy; x0 += sx; }
+    if (e2 < dx) { e += dx; y0 += sy; }
+  }
+}
+function A(a, fn) { if (a <= 0) return; g.globalAlpha = Math.min(1, a); fn(); g.globalAlpha = 1; }
+function panel(bx, by, bw, bh, fill, border, shadow = true) {
+  if (shadow) { g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(bx + 2, by + 2, bw, bh); }
+  g.fillStyle = fill; g.fillRect(bx, by, bw, bh);
+  if (border) FR(bx, by, bw, bh, border);
+}
+/** 主画布上的面板（overlay 阶段用，参数是屏幕像素） */
+function cpanel(x, y, w, h, fill, border, shadow = true) {
+  if (shadow) { ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(x + 6, y + 6, w, h); }
+  ctx.fillStyle = fill; ctx.fillRect(x, y, w, h);
+  if (border) { ctx.fillStyle = border; ctx.fillRect(x, y, w, 4); ctx.fillRect(x, y + h - 4, w, 4); ctx.fillRect(x, y, 4, h); ctx.fillRect(x + w - 4, y, 4, h); }
+}
+
+/* ---------- 精灵 ---------- */
+const SPR = {};
+for (const n of ['neutral', 'blink', 'explaining', 'cheerful_point', 'surprised', 'wave_hello', 'wink_deadpan']) {
+  SPR[n] = document.getElementById('sp_' + n);
+}
+
+/* =======================================================================
+   天空 / 城市 / 通用道具
+   ======================================================================= */
+const MOODS = {
+  room47: [[26, 20, 40], [44, 32, 60], [86, 64, 86]],
+  night: [[15, 21, 41], [28, 40, 76], [56, 75, 122]],
+  myth: [[22, 18, 46], [46, 34, 88], [96, 76, 146]],
+  ledger: [[14, 19, 38], [26, 36, 70], [52, 68, 112]],
+  pain: [[16, 20, 36], [30, 38, 64], [58, 70, 104]],
+  steel: [[12, 26, 48], [22, 48, 84], [48, 92, 136]],
+  twist: [[16, 22, 46], [32, 46, 88], [70, 92, 146]],
+  title: [[13, 18, 38], [30, 42, 84], [64, 86, 138]],
+};
+const MOODKEYS = [[0, 'room47'], [4.04, 'room47'], [4.6, 'night'], [12.6, 'night'], [13.2, 'myth'], [16.4, 'myth'], [17.0, 'ledger'],
+  [20.6, 'ledger'], [21.2, 'pain'], [25.6, 'pain'], [26.2, 'steel'], [29.7, 'steel'], [30.3, 'twist'], [33.9, 'twist'],
+  [34.5, 'night'], [38.3, 'night'], [38.9, 'title'], [42.862, 'title']];
+function moodAt(t) {
+  let i = 0; while (i < MOODKEYS.length - 2 && t >= MOODKEYS[i + 1][0]) i++;
+  const a = MOODKEYS[i], b = MOODKEYS[i + 1];
+  const p = ease(seg(t, a[0], b[0]));
+  return [0, 1, 2].map(k => mixc(MOODS[a[1]][k], MOODS[b[1]][k], p));
+}
+const STARS = []; for (let i = 0; i < 64; i++) STARS.push([hash(i * 1.7) * PW, hash(i * 5.3) * 112, hash(i * 9.1)]);
+function skyWith(m, t) {
+  for (let b = 0; b < 12; b++) {
+    const p = b / 11;
+    const c = p < 0.55 ? mixc(m[0], m[1], p / 0.55) : mixc(m[1], m[2], (p - 0.55) / 0.45);
+    g.fillStyle = rgb(c); g.fillRect(0, Math.round(b * PH / 12), PW, Math.ceil(PH / 12) + 1);
+  }
+  for (let i = 0; i < STARS.length; i++) {
+    const s = STARS[i];
+    const tw = 0.6 + 0.4 * Math.sin(t * (1.2 + s[2] * 2) + i);
+    g.globalAlpha = tw * (0.25 + s[2] * 0.5);
+    g.fillStyle = i % 5 === 0 ? '#f0c06c' : '#e6ecf2';
+    g.fillRect(Math.round(s[0]), Math.round(s[1]), 1, 1);
+  }
+  g.globalAlpha = 1;
+}
+function drawSky(t) { skyWith(moodAt(t), t); }
+function drawMoon(mx, my, a = 1) {
+  A(a, () => {
+    for (let i = -6; i <= 6; i++) for (let j = -6; j <= 6; j++) {
+      if (i * i + j * j <= 38) { g.fillStyle = (i + j > 4) ? '#d9d2c0' : '#ece6d6'; g.fillRect(mx + i, my + j, 1, 1); }
+    }
+    g.fillStyle = '#c9c0aa'; g.fillRect(mx - 3, my - 2, 2, 2); g.fillRect(mx + 1, my + 2, 3, 2); g.fillRect(mx - 1, my + 4, 2, 1);
+  });
+}
+const SKY26 = [];
+for (let i = 0; i < 42; i++) SKY26.push({ x: i * 9 - 12, w: 6 + Math.floor(hash(i * 4.1) * 9), h: 14 + Math.floor(hash(i * 6.7) * 44), s: hash(i * 8.9) });
+function drawSkyline26(t, x0, x1, baseY) {
+  g.save(); g.beginPath(); g.rect(x0, 0, x1 - x0, baseY); g.clip();
+  for (const b of SKY26) {
+    if (b.x + b.w < x0 || b.x > x1) continue;
+    const y = baseY - b.h;
+    g.fillStyle = b.s > 0.5 ? '#232c52' : '#2b3660'; g.fillRect(b.x, y, b.w, b.h + 2);
+    g.fillStyle = '#1b2244'; g.fillRect(b.x + b.w - 1, y, 1, b.h);
+    for (let k = 0; k < 4; k++) {
+      const px = b.x + 1 + Math.floor(hash(b.x + k * 3.1) * Math.max(1, b.w - 2));
+      const py = y + 2 + Math.floor(hash(b.x + k * 7.7) * Math.max(1, b.h - 5));
+      if ((Math.floor(t * 0.7 + k + b.s * 9) % 11) !== 0) { g.fillStyle = C.amber; g.fillRect(px, py, 1, 1); }
+    }
+  }
+  g.restore();
+}
+
+/* ---------- 五件法器（12×12 单元，可任意缩放） ---------- */
+function artifact(i, x, y, s, a = 1) {
+  if (a <= 0) return;
+  g.globalAlpha = Math.min(1, a);
+  const U = (ux, uy, uw, uh, col) => {
+    g.fillStyle = col;
+    g.fillRect(Math.round(x + ux * s), Math.round(y + uy * s), Math.max(1, Math.round(uw * s)), Math.max(1, Math.round(uh * s)));
+  };
+  if (i === 0) {            /* 1 折叠桌 + 红笔闪电 */
+    U(0, 5, 12, 2, C.line); U(0, 5, 12, 1, '#b9d4ff');
+    U(1, 7, 1, 5, C.line2); U(10, 7, 1, 5, C.line2); U(3, 8, 1, 2, C.line2); U(8, 8, 1, 2, C.line2); U(4, 10, 1, 2, C.line2); U(7, 10, 1, 2, C.line2);
+    U(5, 0, 3, 1, C.amber); U(4, 1, 3, 1, C.amber); U(5, 2, 2, 1, C.amber); U(6, 3, 1, 1, C.amber);
+    U(0, 2, 3, 1, C.coral); U(2, 3, 2, 1, C.coral); U(1, 4, 1, 1, C.coral);
+  } else if (i === 1) {     /* 2 蓝色小鲸鱼集装箱 */
+    U(1, 3, 10, 8, '#7dc4f6'); U(1, 3, 10, 1, '#c4e6ff'); U(1, 10, 10, 1, '#4d86b8');
+    U(3, 4, 1, 7, '#5c9ccf'); U(6, 4, 1, 7, '#5c9ccf'); U(9, 4, 1, 7, '#5c9ccf');
+    U(11, 2, 1, 3, '#7dc4f6'); U(10, 1, 2, 1, '#7dc4f6'); U(11, 0, 1, 1, '#c4e6ff');
+    U(2, 6, 5, 2, C.cream); U(7, 5, 1, 2, C.cream);
+  } else if (i === 2) {     /* 3 灰砖 + 黄金锁链 */
+    U(1, 6, 10, 6, C.grey); U(1, 6, 10, 1, C.greyHi); U(1, 11, 10, 1, C.greyLo); U(5, 7, 1, 4, C.greyLo);
+    U(2, 4, 2, 2, C.amber); U(5, 4, 2, 2, C.amber); U(8, 4, 2, 2, C.amber); U(2, 3, 8, 1, '#b8883b');
+    U(4, 0, 4, 3, C.amber); U(5, 1, 2, 1, C.paperInk); U(4, -1, 4, 1, '#b8883b');
+  } else if (i === 3) {     /* 4 传菜铃 + 发光 USB-C */
+    U(5, -1, 2, 1, C.cream); U(4, 0, 4, 3, C.amber); U(3, 3, 6, 1, C.amber); U(5, 4, 2, 1, '#b8883b');
+    U(2, 6, 8, 4, C.grey); U(2, 6, 8, 1, C.greyHi); U(4, 10, 4, 2, C.cream); U(5, 11, 2, 1, C.mint); U(3, 8, 6, 1, C.mint);
+  } else {                  /* 5 胶带飞蛾 + 红绿灯标尺 */
+    U(3, 0, 6, 9, '#2a3350'); U(3, 0, 6, 1, C.line2);
+    U(4, 1, 4, 2, C.red); U(4, 4, 4, 2, C.amber); U(4, 7, 4, 2, C.mint);
+    U(5, 9, 2, 3, C.line2);
+    U(0, 5, 3, 2, '#f2e6b4'); U(0, 4, 1, 1, '#5b4636'); U(2, 4, 1, 1, '#5b4636'); U(10, 6, 2, 2, '#f2e6b4');
+  }
+  g.globalAlpha = 1;
+}
+
+/* ---------- 透明五格工具箱 ---------- */
+function toolbox(x, y, w, h, lit) {
+  A(0.16, () => R(x, y, w, h, C.line)); A(0.10, () => R(x + 2, y + 2, w - 4, h - 4, C.lav));
+  FR(x, y, w, h, '#9fc4ff'); A(0.4, () => FR(x + 1, y + 1, w - 2, h - 2, '#9fc4ff'));
+  A(0.14, () => R(x - 3, y - 16, w + 6, 14, C.line)); FR(x - 3, y - 16, w + 6, 14, '#9fc4ff');
+  FR(x + w / 2 - 16, y - 22, 32, 6, '#9fc4ff');
+  for (let i = 0; i < 5; i++) {
+    const sx = x + 7 + i * 30, sy = y + 8, sw = 26, sh = h - 14;
+    const k = typeof lit === 'function' ? lit(i) : 1;
+    A(0.35 * k, () => R(sx, sy, sw, sh, C.n0));
+    const col = k > 0.5 ? '#9fc4ff' : C.line2;
+    for (let d = 0; d < sw; d += 4) { R(sx + d, sy, 2, 1, col); R(sx + d, sy + sh - 1, 2, 1, col); }
+    for (let d = 0; d < sh; d += 4) { R(sx, sy + d, 1, 2, col); R(sx + sw - 1, sy + d, 1, 2, col); }
+    artifact(i, sx + 3, sy + Math.round((sh - 20) / 2), 1.6, 0.08 + 0.30 * k);
+  }
+}
+
+/* ---------- 像素创作者（端咖啡的那位） ---------- */
+function creator(x, y, s, o = {}) {
+  const tint = o.tint;
+  const K = tint
+    ? { skin: tint, hair: tint, hoodie: tint, hood: tint, eye: tint, mug: tint, coffee: tint, hp: tint }
+    : { skin: '#f2c9a6', hair: '#3b2f52', hoodie: '#4a5a8c', hood: '#5f72ad', eye: '#1f2842', mug: '#f5f2ea', coffee: '#6b4a3a', hp: C.lav };
+  const U = (a, b, w, h, col) => {
+    g.fillStyle = col;
+    g.fillRect(Math.round(x + a * s), Math.round(y + b * s), Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s)));
+  };
+  U(-9, 16, 18, 24, K.hoodie); U(-10, 16, 20, 4, K.hood);
+  U(-6, 2, 12, 13, K.skin); U(-7, 0, 14, 6, K.hair); U(-7, 5, 2, 6, K.hair); U(5, 5, 2, 6, K.hair);
+  U(-8, -2, 16, 2, K.hp); U(-10, 4, 3, 7, K.hp); U(7, 4, 3, 7, K.hp);
+  U(-4, 8, 2, 3, K.eye); U(2, 8, 2, 3, K.eye);
+  U(-2, 13, 4, 1, K.eye);
+  const lf = o.lift || 0;
+  U(9, 20, 5, 7, K.hoodie);
+  U(10, 17 + lf, 8, 8, K.mug); U(11, 18 + lf, 6, 2, K.coffee); U(18, 19 + lf, 2, 4, K.mug);
+  if (!tint && o.t !== undefined) {
+    for (let k = 0; k < 3; k++) {
+      const a = (o.t * 1.1 + k * 0.33) % 1;
+      A((1 - a) * 0.6, () => R(x + (12 + k * 2) * s, y + (15 - a * 8) * s, 1, 2, C.cream));
+    }
+  }
+}
+/* ---------- 半透明 AI 分身 ---------- */
+function clone(x, y, col, a, fl = 0) {
+  if (a <= 0) return;
+  A(a * 0.36, () => { R(x - 5, y, 10, 10, col); R(x - 8, y + 11, 16, 30, col); });
+  A(a * 0.9, () => { FR(x - 5, y, 10, 10, col); FR(x - 8, y + 11, 16, 30, col); });
+  A(a, () => { R(x - 3, y + 4, 2, 2, C.n0); R(x + 1, y + 4, 2, 2, C.n0); });
+  if (fl > 0) A(fl * 0.75, () => { R(x - 6, y - 1, 12, 12, C.cream); R(x - 9, y + 10, 18, 32, C.cream); });
+}
+
+/* =======================================================================
+   镜头 1 · 1947：继电器机房与贴飞蛾的值班日志（0 – 4.04）
+   ======================================================================= */
+function relayWall(t) {
+  for (let i = 0; i < 11; i++) {
+    const x = 4 + i * 30;
+    R(x, 14, 26, 82, '#1c2444'); FR(x, 14, 26, 82, '#2c3a66');
+    for (let r = 0; r < 10; r++) {
+      const y = 18 + r * 8;
+      R(x + 2, y, 22, 6, '#243058');
+      R(x + 4, y + 1, 7, 4, '#3a4a7c'); R(x + 12, y + 2, 4, 2, '#2f3d68');
+      const h = hash(i * 13.7 + r * 5.1);
+      const on = h < 0.34 ? ((Math.floor(t * 3 + h * 20) % 2) === 0) : (h < 0.52);
+      R(x + 18, y + 2, 3, 3, on ? C.mint : '#2a4a52');
+      if (on && h < 0.2) R(x + 19, y + 3, 1, 1, '#c9fff0');
+    }
+  }
+  A(0.5, () => {
+    for (let k = 0; k < 7; k++) {
+      const a = hash(k * 3.1), b = hash(k * 7.7);
+      LINE(10 + a * 280, 22 + Math.floor(a * 9) * 8, 12 + b * 280, 30 + Math.floor(b * 9) * 8, k % 2 ? C.amber : C.coral);
+    }
+  });
+}
+function desk47() {
+  R(0, 96, PW, 84, '#33263c'); R(0, 96, PW, 2, '#5a4460'); R(0, 98, PW, 1, '#221a2c');
+  for (let i = 0; i < 7; i++) R(0, 110 + i * 12, PW, 1, '#2a2034');
+}
+function logbook() {
+  const x = 24, y = 100, w = 172, h = 42;
+  R(x + 2, y + 2, w, h, 'rgba(0,0,0,0.35)');
+  R(x, y, w, h, C.paper); R(x, y + h - 3, w, 3, '#d8d2c2');
+  R(x + w / 2 - 1, y, 2, h, C.paperLo);
+  for (let i = 0; i < 7; i++) { R(x + 4, y + 6 + i * 5, w / 2 - 8, 1, '#dfe4f2'); R(x + w / 2 + 4, y + 6 + i * 5, w / 2 - 8, 1, '#dfe4f2'); }
+  R(x + 9, y, 1, h, C.coral); R(x + w / 2 + 9, y, 1, h, C.coral);
+}
+function drawMoth(cx, cy) {
+  const body = '#33232a', wing = '#5b4636', wing2 = '#7a5c44', char = '#170f16';
+  R(cx - 9, cy - 4, 8, 7, wing); R(cx + 1, cy - 4, 8, 7, wing);
+  R(cx - 7, cy + 3, 6, 4, wing2); R(cx + 1, cy + 3, 6, 4, wing2);
+  R(cx - 9, cy - 4, 2, 2, char); R(cx + 7, cy - 4, 2, 2, char); R(cx - 9, cy + 1, 1, 2, char); R(cx + 8, cy + 1, 1, 2, char);
+  R(cx - 6, cy - 2, 2, 2, '#9a7656'); R(cx + 4, cy - 2, 2, 2, '#9a7656');
+  R(cx - 2, cy - 3, 4, 8, body); R(cx - 1, cy - 5, 2, 11, body);
+  DOT(cx - 2, cy - 7, body); DOT(cx - 3, cy - 8, body); DOT(cx + 1, cy - 7, body); DOT(cx + 2, cy - 8, body);
+}
+function tape(cx, cy, dir, p) {
+  if (p <= 0) return;
+  const n = Math.round(26 * p);
+  A(0.5, () => { g.fillStyle = '#f2e6b4'; for (let i = -13; i < -13 + n; i++) g.fillRect(cx + i, cy + Math.round(i * 0.42 * dir) - 1, 1, 3); });
+  A(0.4, () => { g.fillStyle = '#fffbe0'; for (let i = -13; i < -13 + n; i++) g.fillRect(cx + i, cy + Math.round(i * 0.42 * dir) - 1, 1, 1); });
+}
+function scene47(t) {
+  skyWith(MOODS.room47, t);
+  A(0.14, () => CIRC(56, 6, 42, C.amber)); A(0.14, () => CIRC(56, 6, 26, C.lamp)); A(0.5, () => CIRC(56, 6, 9, '#fff6d8'));
+  R(55, 0, 2, 8, C.line2); R(48, 8, 16, 3, C.amber); R(51, 11, 10, 2, C.lamp);
+  relayWall(t); desk47(); logbook();
+  const mx = 150, my = 121;
+  for (let k = 0; k < 16; k++) {                     /* 烤焦的余烟 */
+    const f0 = -1.2 + k * 0.18, a = seg(t, f0, f0 + 1.2);
+    if (a <= 0 || a >= 1 || t > 2.2) continue;
+    A((1 - a) * 0.5, () => R(mx + Math.sin(a * 5 + k) * 3, my - 4 - a * 24, 2, 2, C.dim));
+  }
+  drawMoth(mx, my);
+  if (t < 1.5 && Math.floor(t * 14) % 2 === 0) A(1 - seg(t, 0.9, 1.5), () => R(mx - 1, my - 2, 2, 2, C.red));
+  tape(mx, my, 1, seg(t, 1.11, 1.32)); tape(mx, my + 2, -1, seg(t, 1.32, 1.52));
+}
+function shot47(t) { scene47(t); }
+function shot47Overlay(t) {
+  const lx = 96, ly = 400;
+  txt('9 / 9 / 47', lx + 56, ly + 18, 17, C.paperInk, { mono: true });
+  txt('Relay #70 · Panel F', lx + 56, ly + 42, 15, '#4a5a80', { mono: true });
+  if (t > 1.5) { ctx.globalAlpha = seg(t, 1.5, 1.7); txt('First actual case of', lx + 56, ly + 74, 15, '#8a3a52', { mono: true }); ctx.globalAlpha = 1; }
+  if (t > 1.72) { ctx.globalAlpha = seg(t, 1.72, 1.92); txt('bug being found.', lx + 56, ly + 98, 15, '#8a3a52', { mono: true }); ctx.globalAlpha = 1; }
+  const p = pop(t, 1.95, 0.16);
+  if (p > 0) {
+    ctx.save(); ctx.translate(600, 344); ctx.scale(0.7 + 0.3 * p, 0.7 + 0.3 * p);
+    cpanel(-128, -26, 256, 52, 'rgba(16,22,40,0.92)', C.amber, false);
+    txt('史上第一只 bug', 0, 0, 24, C.amber, { align: 'center', valign: 'middle' });
+    ctx.restore();
+    txt('↓', 600, 374, 22, C.amber, { align: 'center' });
+  }
+  ctx.globalAlpha = seg(t, 0.25, 0.6); txt('哈佛大学 · Mark II 机房', 56, 72, 22, C.dim); ctx.globalAlpha = 1;
+}
+
+/* =======================================================================
+   镜头 2 · 推开时光门，掠到 2026 的书桌（4.04 – 8.15）
+   ======================================================================= */
+const CLONE_X = [26, 58, 105, 152, 184];
+const CLONE_T = [5.30, 5.39, 5.48, 5.57, 5.66];
+function scene26(t) {
+  skyWith(MOODS.night, t);
+  const wx = 16, wy = 12, ww = 186, wh = 78;
+  g.save(); g.beginPath(); g.rect(wx, wy, ww, wh); g.clip();
+  drawMoon(170, 26, 0.9); drawSkyline26(t, wx, wx + ww, wy + wh);
+  g.restore();
+  g.fillStyle = '#171e3c';
+  g.fillRect(0, 0, PW, wy); g.fillRect(0, wy + wh, PW, PH - wy - wh); g.fillRect(0, wy, wx, wh); g.fillRect(wx + ww, wy, PW - wx - ww, wh);
+  FR(wx, wy, ww, wh, '#2e3b6e'); R(wx + ww / 2 - 1, wy, 2, wh, '#2e3b6e'); R(wx, wy + 28, ww, 2, '#2e3b6e');
+  R(wx - 3, wy + wh, ww + 6, 4, '#263056');
+  /* 桌面 */
+  R(0, 112, PW, 68, '#2a2548'); R(0, 112, PW, 2, '#4a4a80'); R(0, 114, PW, 1, '#1c1a36');
+  /* 台灯 */
+  R(24, 110, 16, 2, C.line2); R(31, 94, 2, 16, C.line2); R(27, 88, 12, 6, C.amber); R(29, 94, 8, 1, C.lamp);
+  A(0.09, () => { for (let j = 0; j < 18; j++) R(33 - j * 0.9, 95 + j, 4 + j * 1.5, 1, C.amber); });
+  /* 五个分身 */
+  for (let i = 0; i < 5; i++) {
+    const lt = CLONE_T[i];
+    const a = t < lt ? 0.07 : 1;
+    const fl = t >= lt ? 1 - seg(t, lt, lt + 0.35) : 0;
+    clone(CLONE_X[i], 58, AGENT[i], a, fl);
+  }
+  creator(105, 86, 1, { t });
+  /* 显示器 */
+  R(150, 86, 40, 26, '#141a30'); FR(150, 86, 40, 26, C.line2);
+  R(152, 88, 36, 22, '#1b2a52');
+  for (let k = 0; k < 5; k++) R(154, 90 + k * 4, 8 + Math.floor(hash(k * 3.3 + Math.floor(t * 2)) * 22), 2, k % 2 ? C.mint : C.line);
+  R(166, 112, 8, 3, C.line2);
+}
+function shotDoor(t) {
+  scene47(t);
+  const p = ease(seg(t, 4.04, 5.05));
+  const half = Math.round(1 + p * 232);
+  g.save(); g.beginPath(); g.rect(105 - half, 0, half * 2, PH); g.clip();
+  scene26(t);
+  g.restore();
+  R(105 - half - 4, 0, 4, PH, C.cream); R(105 + half, 0, 4, PH, C.cream);
+  A(0.4, () => { R(105 - half - 9, 0, 5, PH, C.amber); R(105 + half + 4, 0, 5, PH, C.amber); });
+  A(0.2, () => { R(105 - half - 17, 0, 8, PH, C.amber); R(105 + half + 9, 0, 8, PH, C.amber); });
+}
+function shotDoorOverlay(t) {
+  if (t < 5.3) {
+    const y = Math.round(lerp(1947, 2026, ease(seg(t, 4.04, 5.05))));
+    ctx.globalAlpha = clamp(1 - (t - 5.05) / 0.25);
+    txt(String(y), 420, 300, 100, C.amber, { mono: true, align: 'center', valign: 'middle', stroke: C.n0 });
+    ctx.globalAlpha = 1;
+  }
+  const p = pop(t, 4.2, 0.16);
+  if (p > 0 && t < 5.5) {
+    ctx.save(); ctx.translate(150, 120); ctx.rotate(-0.07); ctx.scale(0.6 + 0.4 * p, 0.6 + 0.4 * p);
+    ctx.globalAlpha = clamp(1.6 - (t - 4.2) * 1.2);
+    cpanel(-108, -28, 216, 56, 'rgba(16,22,40,0.92)', C.amber, false);
+    txt('快进 80 年', 0, 0, 30, C.amber, { align: 'center', valign: 'middle' });
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  const q = pop(t, 5.66, 0.16);
+  if (q > 0) {
+    ctx.save(); ctx.translate(420, 190); ctx.scale(0.7 + 0.3 * q, 0.7 + 0.3 * q);
+    cpanel(-150, -28, 300, 56, 'rgba(16,22,40,0.92)', C.lav, false);
+    txt('五个 AI 分身', 0, 0, 30, C.cream, { align: 'center', valign: 'middle' });
+    ctx.restore();
+    for (let i = 0; i < 5; i++) if (t >= CLONE_T[i]) txt('↓', CLONE_X[i] * 4, 214, 20, AGENT[i], { align: 'center' });
+  }
+  ctx.globalAlpha = seg(t, 5.9, 6.3); txt('东京 · 星夜书桌', 56, 72, 22, C.dim); ctx.globalAlpha = 1;
+}
+
+/* =======================================================================
+   镜头 3 · 五块屏瀑布刷码 + 十只手 + Gibberlink 彩蛋（8.15 – 12.71）
+   ======================================================================= */
+const SCR = [[34, 36], [68, 24], [105, 18], [142, 24], [176, 36]];
+const CODES = [
+  ['const app = create(', '  router, store);', 'app.use(logger);', 'await app.start();', 'export default app;'],
+  ['function parse(src) {', '  const ast = walk(src);', '  return ast.flat();', '}', '// TODO: 缓存'],
+  ['for (const t of tasks)', '  await run(t);', 'return results;', '', ''],
+  ['if (!user.ok) {', '  throw new Err();', '}', '', ''],
+  ['type Ctx = { id: str', '  role: Role };', 'const ctx: Ctx = …', '', ''],
+];
+const GIB0 = 9.889, GIB1 = 10.4971;
+function shotChatter(t) {
+  skyWith(MOODS.night, t);
+  drawSkyline26(t, 0, PW, 128);
+  R(0, 128, PW, 52, '#1c2140'); R(0, 128, PW, 2, '#39457a');
+  const gib = t >= GIB0 && t < GIB1;
+  for (let i = 0; i < 5; i++) {
+    const cx = SCR[i][0], cy = SCR[i][1];
+    const x = Math.round(cx - 20), y = Math.round(cy - 14 + Math.sin(t * 2 + i) * 1.5);
+    R(x + 2, y + 2, 40, 28, 'rgba(0,0,0,0.35)');
+    R(x, y, 40, 28, '#161d3a'); FR(x, y, 40, 28, AGENT[i]);
+    R(x + 1, y + 1, 38, 4, AGENT[i]);
+    if (!gib) {
+      const sp = 40 + i * 9;
+      for (let k = 0; k < 5; k++) {
+        const yy = y + 7 + ((k * 5 - Math.floor(t * sp)) % 25 + 25) % 25;
+        const w = 6 + Math.floor(hash(i * 7.1 + k * 3.3 + Math.floor(t * sp / 5)) * 26);
+        if (yy > y + 5 && yy < y + 25) R(x + 3, yy, w, 2, k % 2 ? AGENT[i] : C.dim);
+      }
+    } else {
+      for (let k = 0; k < 16; k++) { const h = 2 + Math.abs(Math.sin(k * 0.9 + t * 40)) * 14; R(x + 4 + k * 2, y + 18 - h / 2, 1, h, k % 2 ? C.amber : C.line); }
+    }
+    /* 两只发光的小手（十倍速敲击） */
+    for (const dx of [-9, 9]) {
+      const ph = Math.sin(t * 22 + i * 1.7 + (dx > 0 ? 0 : 1.9));
+      const hy = Math.round(y + 31 + ph * 2);
+      A(0.30, () => R(cx + dx - 2, hy + 5, 4, 8, AGENT[i]));
+      A(0.18, () => R(cx + dx - 2, hy + 13, 4, 8, AGENT[i]));
+      A(0.09, () => R(cx + dx - 2, hy + 21, 4, 8, AGENT[i]));
+      R(cx + dx - 3, hy, 6, 5, AGENT[i]); R(cx + dx - 3, hy, 6, 1, C.cream);
+      if (ph > 0.5) R(cx + dx - 1, hy - 2, 2, 1, C.cream);
+    }
+  }
+  creator(105, 84, 1.4, { t });
+  /* 方向箭头 */
+  const ar = seg(t, 8.5, 8.8);
+  if (ar > 0) { A(0.9 * ar, () => { R(105, 80, 1, 4, C.mint); R(103, 82, 5, 1, C.mint); R(104, 81, 3, 1, C.mint); }); }
+}
+function shotChatterOverlay(t) {
+  const gib = t >= GIB0 && t < GIB1;
+  if (!gib) {
+    for (let i = 0; i < 5; i++) {
+      const cx = SCR[i][0], cy = SCR[i][1];
+      const sx = (cx - 20) * 4, sy = Math.round((cy - 14 + Math.sin(t * 2 + i) * 1.5)) * 4;
+      txt('agent-' + (i + 1), sx + 8, sy + 1, 11, C.n0, { mono: true });
+      ctx.save(); ctx.beginPath(); ctx.rect(sx + 6, sy + 20, 148, 88); ctx.clip();
+      const lines = CODES[i], lh = 17, sp = 60 + i * 12, scroll = t * sp;
+      const first = Math.floor(scroll / lh), frac = scroll % lh;
+      for (let k = -1; k < 6; k++) {
+        const idx = ((first + k) % lines.length + lines.length) % lines.length;
+        const s = lines[idx]; if (!s) continue;
+        txt(s, sx + 8, sy + 20 + k * lh - frac + lh, 12, [C.dim, C.mint, C.amber, C.lav, C.cream][idx % 5], { mono: true });
+      }
+      ctx.restore();
+    }
+  }
+  const p = pop(t, 8.5, 0.16);
+  if (p > 0 && (t < GIB0 || t > GIB1)) {
+    ctx.save(); ctx.translate(420, 312); ctx.scale(0.7 + 0.3 * p, 0.7 + 0.3 * p);
+    cpanel(-170, -26, 340, 52, 'rgba(16,22,40,0.92)', C.mint, false);
+    txt('你：端咖啡，定方向', 0, 0, 26, C.mint, { align: 'center', valign: 'middle' });
+    ctx.restore();
+  }
+  const q = pop(t, 9.1, 0.16);
+  if (q > 0 && t < GIB0) {
+    ctx.save(); ctx.translate(420, 480); ctx.rotate(-0.04); ctx.scale(0.7 + 0.3 * q, 0.7 + 0.3 * q);
+    cpanel(-150, -28, 300, 56, 'rgba(16,22,40,0.92)', C.amber, false);
+    txt('十只手 · 十倍速', 0, 0, 30, C.amber, { align: 'center', valign: 'middle' });
+    ctx.restore();
+  }
+  if (gib) {
+    const k = Math.floor(t * 22);
+    const GL = ['⟪♪⟫', 'ΨΔΨ', '0110', '♪♪♪', '0x3F', 'ΞΩΞ', '█▒░', '⇄⇄'];
+    const a = win(t, GIB0, GIB1, 0.06, 0.08);
+    ctx.globalAlpha = a;
+    txt('GIBBERLINK', 420, 250, 48, C.amber, { mono: true, align: 'center', stroke: C.n0 });
+    txt('AI ⇄ AI 加密电报', 420, 314, 26, C.cream, { align: 'center', stroke: C.n0 });
+    txt(GL[k % GL.length], 180, 356, 30, C.mint, { mono: true, align: 'center', stroke: C.n0 });
+    txt(GL[(k + 3) % GL.length], 660, 356, 30, C.coral, { mono: true, align: 'center', stroke: C.n0 });
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* =======================================================================
+   镜头 4 · 魔术帽与星尘：凭空魔法？一划打消（12.71 – 16.57）
+   ======================================================================= */
+function shotMyth(t) {
+  skyWith(MOODS.myth, t);
+  drawMoon(250, 26, 0.55);
+  R(78, 120, 54, 3, '#3a2f5e'); R(80, 123, 50, 2, '#2a2246'); R(102, 125, 6, 17, '#2a2246'); R(92, 140, 26, 2, '#3a2f5e');
+  const slump = ease(seg(t, 15.3, 15.95));
+  const hx = 105, hy = 120, hh = Math.round(16 * (1 - slump * 0.45));
+  R(hx - 15, hy - 3, 30, 3, '#191b38'); R(hx - 10, hy - 3 - hh, 20, hh, '#191b38');
+  R(hx - 10, hy - 3 - hh, 20, 1, '#4a4a80'); R(hx - 10, hy - 6, 20, 2, C.coral);
+  const fall = seg(t, 15.3, 16.5);
+  for (let k = 0; k < 48; k++) {
+    const a = k / 48 * Math.PI * 2 + t * (0.6 + hash(k) * 0.8), rr = 14 + hash(k * 3.3) * 30;
+    const px = hx + Math.cos(a) * rr * 1.3, py = hy - 14 + Math.sin(a) * rr * 0.5 + fall * hash(k * 5.1) * 44;
+    const tw = 0.5 + 0.5 * Math.sin(t * 6 + k);
+    A((0.35 + tw * 0.5) * (1 - fall * 0.85), () => {
+      g.fillStyle = fall > 0.4 ? C.dim : (k % 3 ? C.amber : C.cream);
+      g.fillRect(Math.round(px), Math.round(py), 1, 1);
+      if (tw > 0.82 && fall < 0.3) { g.fillRect(Math.round(px) - 1, Math.round(py), 3, 1); g.fillRect(Math.round(px), Math.round(py) - 1, 1, 3); }
+    });
+  }
+  const op = seg(t, 14.25, 14.75);
+  if (op > 0) {
+    const oy = Math.round(hy - 10 - eout(op) * 36), r = Math.round(3 + eout(op) * 5) * (1 - slump * 0.6);
+    A(0.22, () => CIRC(hx, oy, Math.round(r + 4), C.amber));
+    CIRC(hx, oy, Math.round(r), C.lamp);
+    if (slump < 0.5) { R(hx - r, oy, r * 2 + 1, 1, '#fffbe0'); R(hx, oy - r, 1, r * 2 + 1, '#fffbe0'); }
+  }
+}
+function shotMythOverlay(t) {
+  const p = pop(t, 13.45, 0.18);
+  if (p > 0) {
+    ctx.save(); ctx.translate(420, 150); ctx.scale(0.8 + 0.2 * p, 0.8 + 0.2 * p);
+    txt('“氛围编程” = 凭空魔法？', 0, 0, 40, C.cream, { align: 'center', valign: 'middle', stroke: C.n0 });
+    ctx.restore();
+  }
+  const s = seg(t, 15.25, 15.75);
+  if (s > 0) {
+    ctx.save(); ctx.translate(420, 152); ctx.rotate(-0.03);
+    ctx.fillStyle = C.coral; ctx.fillRect(-260, 0, 520 * ease(s), 6);
+    ctx.restore();
+  }
+  const q = seg(t, 15.95, 16.3);
+  if (q > 0) { ctx.globalAlpha = q; txt('其实，是五十年一点点攒出来的', 420, 212, 26, C.mint, { align: 'center', stroke: C.n0 }); ctx.globalAlpha = 1; }
+}
+
+/* =======================================================================
+   镜头 5 · 老账本 + 历史回旋镖（16.57 – 20.76）
+   ======================================================================= */
+const ARC_YEARS = ['1947', '1972', '1979', '2002', '2016', '2026'];
+const NODE_T = [17.54, 17.72, 17.90, 18.08, 18.26, 18.44];
+const arcPt = u => [26 + u * 160, 92 - Math.sin(u * Math.PI) * 56];
+const retPt = u => [26 + u * 160, 96 - Math.sin(u * Math.PI) * 12];
+function boomerang(px, py, ang) {
+  LINE(px, py, px + Math.cos(ang + 0.5) * 7, py + Math.sin(ang + 0.5) * 7, C.amber);
+  LINE(px, py, px + Math.cos(ang - 0.5) * 7, py + Math.sin(ang - 0.5) * 7, C.amber);
+  LINE(px, py, px + Math.cos(ang + Math.PI) * 3, py + Math.sin(ang + Math.PI) * 3, '#fffbe0');
+}
+function shotLedger(t) {
+  skyWith(MOODS.ledger, t);
+  const x = 30, y = 98, w = 150, h = 44;
+  R(x + 2, y + 2, w, h, 'rgba(0,0,0,0.35)'); R(x, y, w, h, C.paper); R(x, y + h - 3, w, 3, '#d8d2c2');
+  R(x + w / 2 - 1, y, 2, h, C.paperLo);
+  for (let c = 0; c < 6; c++) R(x + 6 + c * 24, y + 4, 1, h - 10, '#dfe4f2');
+  for (let r = 0; r < 6; r++) R(x + 4, y + 8 + r * 6, w - 8, 1, '#e6eaf6');
+  for (let c = 0; c < 6; c++) for (let r = 0; r < 5; r++) {
+    if (hash(c * 3.7 + r * 9.1) < 0.62) R(x + 9 + c * 24, y + 11 + r * 6, 6 + Math.floor(hash(c * 1.3 + r * 2.9) * 10), 1, '#4a5a80');
+  }
+  const fp = seg(t, 16.6, 17.4);
+  if (fp < 1) { const pw = Math.round((w / 2 - 2) * (1 - ease(fp))); if (pw > 0) { R(x + w / 2, y, pw, h, '#efe9d8'); FR(x + w / 2, y, pw, h, C.paperLo); } }
+  const prog = seg(t, 17.5, 18.5);
+  for (let u = 0; u <= prog; u += 0.012) { const q = arcPt(u); DOT(q[0], q[1], C.amber); }
+  for (let i = 0; i < 6; i++) {
+    const q = arcPt(i / 5), px = Math.round(q[0]), py = Math.round(q[1]);
+    if (t >= NODE_T[i]) { CIRC(px, py, 3, C.amber); DOT(px, py, '#fffbe0'); }
+    else FR(px - 2, py - 2, 5, 5, C.line2);
+  }
+  const rp = seg(t, 18.7, 20.1);
+  if (rp > 0) for (let u = 1; u >= 1 - rp; u -= 0.03) { if (Math.floor(u * 40) % 2 === 0) { const q = retPt(u); DOT(q[0], q[1], '#b8883b'); } }
+  if (t >= 17.5) {
+    const head = prog < 1 ? arcPt(prog) : retPt(1 - rp);
+    boomerang(head[0], head[1], t * 13);
+  }
+}
+function shotLedgerOverlay(t) {
+  for (let i = 0; i < 6; i++) {
+    const p = pop(t, NODE_T[i], 0.16); if (p <= 0) continue;
+    const q = arcPt(i / 5);
+    txt(ARC_YEARS[i], q[0] * 4, q[1] * 4 - 52 - (1 - p) * 10, 24, (i === 0 || i === 5) ? C.amber : C.cream, { mono: true, align: 'center', stroke: C.n0 });
+  }
+  const p2 = pop(t, 18.2, 0.18);
+  if (p2 > 0) {
+    ctx.save(); ctx.translate(420, 236); ctx.scale(0.7 + 0.3 * p2, 0.7 + 0.3 * p2);
+    txt('历史回旋镖', 0, 0, 44, C.amber, { align: 'center', valign: 'middle', stroke: C.n0 });
+    ctx.restore();
+  }
+  const q = seg(t, 19.0, 19.4);
+  if (q > 0) { ctx.globalAlpha = q; txt('五十年兜了一圈，又飞回今天', 420, 296, 24, C.mint, { align: 'center', stroke: C.n0 }); ctx.globalAlpha = 1; }
+  ctx.globalAlpha = seg(t, 16.7, 17.0); txt('五十年老账本', 56, 72, 22, C.dim); ctx.globalAlpha = 1;
+}
+
+/* =======================================================================
+   镜头 6 · 踩坑锻器（20.76 – 25.77）· 23.32 起喜剧看画停顿
+   ======================================================================= */
+const PIT_X = [28, 62, 96, 130, 164];
+const PIT_T = [21.0, 21.45, 21.9, 22.35, 22.8];
+function prog(x, y, o = {}) {
+  const leg = o.leg || 0;
+  R(x - 5, y - 8, 4, 8, '#2a2f45'); R(x + 1, y - 8, 4, 8, '#2a2f45');
+  if (leg) R(x - 6, y - 3, 5, 3, '#161b33'); else R(x + 1, y - 3, 5, 3, '#161b33');
+  R(x - 6, y - 22, 12, 14, C.line2);
+  for (let i = 0; i < 3; i++) R(x - 6, y - 20 + i * 4, 12, 1, C.coral);
+  for (let i = 0; i < 3; i++) R(x - 4 + i * 4, y - 22, 1, 14, C.cream);
+  R(x - 5, y - 33, 10, 11, '#f2c9a6'); R(x - 5, y - 35, 10, 4, '#4a3b34'); R(x - 6, y - 31, 1, 6, '#4a3b34'); R(x + 5, y - 31, 1, 6, '#4a3b34');
+  FR(x - 5, y - 29, 4, 4, C.cream); FR(x + 1, y - 29, 4, 4, C.cream); R(x - 1, y - 28, 2, 1, C.cream);
+  R(x - 2, y - 24, 4, 1, C.paperInk);
+  R(x - 8, y - 21, 2, 9, C.line2); R(x + 6, y - 21, 2, 9, C.line2);
+}
+function shotPain(t) {
+  skyWith(MOODS.pain, t);
+  R(0, 138, PW, 42, '#1a1f3a'); R(0, 138, PW, 2, '#39457a');
+  for (let i = 0; i < 5; i++) {
+    const x = PIT_X[i], op = seg(t, PIT_T[i] - 0.95, PIT_T[i] - 0.55);
+    if (op <= 0) continue;
+    const w = Math.round(16 * op);
+    R(x - 8, 138, w, 10, '#0b0f22'); R(x - 8, 138, 1, 10, '#39457a'); R(x - 8 + w - 1, 138, 1, 10, '#39457a');
+    const fl = seg(t, PIT_T[i], PIT_T[i] + 0.28);
+    if (fl > 0 && fl < 1) A(1 - fl, () => R(x - 8, 138, 16, 10, C.red));
+  }
+  const p6 = seg(t, 24.6, 25.0);
+  if (p6 > 0) { const x = Math.round(lerp(236, 198, eout(p6))); R(x - 8, 138, 16, 10, '#0b0f22'); FR(x - 8, 138, 16, 10, C.line2); }
+  /* 程序员 */
+  const walk = seg(t, 20.76, 23.3);
+  let px = lerp(8, 190, walk), dip = 0;
+  for (let i = 0; i < 5; i++) { const d = Math.abs(px - PIT_X[i]); if (d < 8) dip = Math.max(dip, (1 - d / 8) * 5); }
+  if (t > 24.9) px -= ease(seg(t, 24.9, 25.3)) * 8;
+  prog(Math.round(px), 138 + Math.round(dip), { leg: t < 23.3 ? Math.floor(t * 9) % 2 : 0 });
+  if (t > 23.5) A(0.9, () => { R(Math.round(px) + 6, 104, 1, 3, '#b9e2ff'); });   /* 冷汗 */
+  /* 锻造出的法器 */
+  for (let i = 0; i < 5; i++) {
+    const p = seg(t, PIT_T[i] + 0.12, PIT_T[i] + 0.62); if (p <= 0) continue;
+    const e = eout(p);
+    artifact(i, PIT_X[i] - 8, lerp(132, 36, e), 1.4, Math.min(1, e * 1.3));
+  }
+  for (let i = 0; i < 5; i++) {
+    const a = seg(t, PIT_T[i], PIT_T[i] + 0.42);
+    if (a > 0 && a < 1) for (let k = 0; k < 10; k++) {
+      const ang = k / 10 * 6.283, d = a * 18;
+      DOT(PIT_X[i] + Math.cos(ang) * d, 134 + Math.sin(ang) * d * 0.8, k % 2 ? C.amber : '#fffbe0');
+    }
+  }
+}
+function shotPainOverlay(t) {
+  for (let i = 0; i < 5; i++) {
+    const p = pop(t, PIT_T[i], 0.14); if (p <= 0) continue;
+    ctx.save(); ctx.translate(PIT_X[i] * 4, 380); ctx.scale(0.6 + 0.4 * p, 0.6 + 0.4 * p);
+    txt('叮！', 0, 0, 28, C.amber, { align: 'center', valign: 'middle', stroke: C.n0 });
+    ctx.restore();
+    if (t > PIT_T[i] + 0.5) txt(String(i + 1), PIT_X[i] * 4, 216, 22, AGENT[i], { mono: true, align: 'center', stroke: C.n0 });
+  }
+  let n = 0; for (let i = 0; i < 5; i++) if (t >= PIT_T[i] + 0.3) n++;
+  if (n > 0) txt('保命法器 ×' + n, 800, 92, 30, C.amber, { align: 'right', stroke: C.n0 });
+  ctx.globalAlpha = seg(t, 20.9, 21.2); txt('每踩一次大坑', 56, 72, 22, C.dim); ctx.globalAlpha = 1;
+  const b = pop(t, 23.45, 0.16);
+  if (b > 0) {
+    ctx.save(); ctx.translate(700, 380); ctx.scale(0.7 + 0.3 * b, 0.7 + 0.3 * b);
+    cpanel(-72, -26, 144, 52, 'rgba(16,22,40,0.92)', C.dim, false);
+    txt('……', 0, 0, 30, C.cream, { align: 'center', valign: 'middle' });
+    ctx.restore();
+  }
+  const q = pop(t, 24.7, 0.16);
+  if (q > 0) {
+    ctx.save(); ctx.translate(420, 300); ctx.scale(0.7 + 0.3 * q, 0.7 + 0.3 * q);
+    cpanel(-216, -28, 432, 56, 'rgba(16,22,40,0.92)', C.line, false);
+    txt('（第 6 个坑，正在路上）', 0, 0, 26, C.cream, { align: 'center', valign: 'middle' });
+    ctx.restore();
+    txt('?', 792, 508, 34, C.coral, { align: 'center', valign: 'middle', stroke: C.n0 });
+  }
+}
+
+/* =======================================================================
+   镜头 7 · 几百人大厂与五件重型护具（25.77 – 29.82）
+   ======================================================================= */
+function shotGiants(t) {
+  skyWith(MOODS.steel, t);
+  A(0.55, () => R(0, 0, PW, PH, '#0c1c38'));
+  g.fillStyle = 'rgba(108,160,246,0.10)';
+  for (let x = 0; x < PW; x += 8) g.fillRect(x, 0, 1, PH);
+  for (let y = 0; y < PH; y += 8) g.fillRect(0, y, PW, 1);
+  g.fillStyle = 'rgba(108,160,246,0.20)';
+  for (let x = 0; x < PW; x += 40) g.fillRect(x, 0, 1, PH);
+  for (let y = 0; y < PH; y += 40) g.fillRect(0, y, PW, 1);
+  R(0, 20, PW, 3, '#2c4a7c');
+  for (let x = 0; x < PW; x += 20) { LINE(x, 23, x + 10, 32, '#2c4a7c'); LINE(x + 10, 32, x + 20, 23, '#2c4a7c'); }
+  R(0, 32, PW, 2, '#2c4a7c');
+  for (let i = 0; i < 5; i++) {
+    const cx = 34 + i * 36, drop = eout(seg(t, 25.9 + i * 0.12, 26.4 + i * 0.12));
+    const y = Math.round(lerp(-34, 42, drop));
+    R(cx - 1, 23, 2, y - 23, C.line2);
+    R(cx - 15, y - 2, 30, 30, 'rgba(14,28,58,0.92)'); FR(cx - 15, y - 2, 30, 30, C.line);
+    artifact(i, cx - 13, y + 1, 2.2, 1);
+    DOT(cx - 13, y, '#9fc4ff'); DOT(cx + 13, y, '#9fc4ff'); DOT(cx - 13, y + 26, '#9fc4ff'); DOT(cx + 13, y + 26, '#9fc4ff');
+  }
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 40; c++) {
+    const h = hash(r * 7.7 + c * 3.1);
+    const x = 10 + c * 5 + Math.floor(h * 2), y = 104 + r * 4 + Math.round(Math.sin(t * 3 + h * 20) * 0.6);
+    g.fillStyle = h > 0.5 ? C.line2 : '#3f5a94'; g.fillRect(x, y + 1, 2, 3);
+    g.fillStyle = '#c9d6f5'; g.fillRect(x, y, 2, 1);
+  }
+}
+function shotGiantsOverlay(t) {
+  for (let i = 0; i < 5; i++) {
+    const p = pop(t, 26.5 + i * 0.1, 0.16); if (p <= 0) continue;
+    const cx = (34 + i * 36) * 4;
+    txt(String(i + 1), cx - 44, 288, 22, AGENT[i], { mono: true, align: 'right', stroke: C.n0 });
+    txt(SLOT_NAME[i], cx - 34, 288, 20, C.cream, { stroke: C.n0 });
+  }
+  const p = pop(t, 26.9, 0.18);
+  if (p > 0) {
+    ctx.save(); ctx.translate(420, 362); ctx.scale(0.7 + 0.3 * p, 0.7 + 0.3 * p);
+    txt('原本是给几百人大厂准备的', 0, 0, 36, C.cream, { align: 'center', valign: 'middle', stroke: C.n0 });
+    ctx.restore();
+  }
+  ctx.globalAlpha = seg(t, 27.4, 27.8); txt('设计规模：几百人 × 五件重型护具', 420, 404, 20, C.mint, { align: 'center', stroke: C.n0 }); ctx.globalAlpha = 1;
+}
+
+/* =======================================================================
+   镜头 8 · 五道星辉扣在一个人身上（29.82 – 34.00）
+   ======================================================================= */
+const TW_X = [30, 68, 105, 142, 180];
+function shotTwist(t) {
+  skyWith(MOODS.twist, t);
+  drawSkyline26(t, 0, PW, 140);
+  R(0, 140, PW, 40, '#1c2140'); R(0, 140, PW, 2, '#39457a');
+  const snap = seg(t, 30.5, 30.72);
+  const shake = t > 30.5 && t < 30.95 ? (1 - seg(t, 30.5, 30.95)) : 0;
+  const ox = Math.round((hash(Math.floor(t * 50)) - 0.5) * 6 * shake), oy = Math.round((hash(Math.floor(t * 50) + 9) - 0.5) * 4 * shake);
+  /* 分身（AI 军团） */
+  const army = seg(t, 31.1, 31.7);
+  for (let i = 0; i < 5; i++) clone(TW_X[i] * 0.5 + 52 + (i - 2) * 26, Math.round(lerp(120, 78, eout(army))), AGENT[i], 0.55 * army, 0);
+  /* 光束 */
+  for (let i = 0; i < 5; i++) {
+    const bx = TW_X[i], by = 46, tx = 105, ty = 108;
+    const p = seg(t, 30.0 + i * 0.05, 30.5);
+    if (p <= 0) continue;
+    const n = 26;
+    for (let k = 0; k <= n * p; k++) { const u = k / n; DOT(lerp(bx, tx, u), lerp(by, ty, u), k % 3 === 0 ? '#fffbe0' : AGENT[i]); }
+  }
+  /* 五件法器 */
+  for (let i = 0; i < 5; i++) {
+    const p = seg(t, 29.85 + i * 0.07, 30.15 + i * 0.07); if (p <= 0) continue;
+    const y = Math.round(lerp(10, 26, eout(p)));
+    A(0.3, () => R(TW_X[i] - 11, y - 2, 22, 22, AGENT[i]));
+    artifact(i, TW_X[i] - 10, y, 1.7, Math.min(1, p * 1.4));
+  }
+  /* 人 + 星辉装甲 */
+  if (snap > 0) {
+    A(0.55 * snap, () => { creator(105 + ox - 2, 80 + oy - 2, 1.5, { tint: C.amber }); creator(105 + ox + 2, 80 + oy + 2, 1.5, { tint: C.amber }); });
+  }
+  creator(105 + ox, 80 + oy, 1.5, { t, lift: -2 * snap });
+  if (snap > 0) {
+    const dock = [[-13, 22], [10, 22], [-13, 34], [10, 34], [-2, 26]];
+    for (let i = 0; i < 5; i++) { const p = pop(t, 30.62 + i * 0.09, 0.16); if (p > 0) artifact(i, 105 + ox + dock[i][0] * 1.5 - 4, 80 + oy + dock[i][1] * 1.5, 0.8, Math.min(1, p)); }
+    if (t < 30.85) A(0.55 * (1 - seg(t, 30.5, 30.85)), () => R(0, 0, PW, PH, C.cream));
+  }
+}
+function shotTwistOverlay(t) {
+  const p = pop(t, 30.0, 0.16);
+  if (p > 0) {
+    ctx.save(); ctx.translate(420, 96); ctx.scale(0.7 + 0.3 * p, 0.7 + 0.3 * p);
+    cpanel(-216, -28, 432, 56, 'rgba(16,22,40,0.92)', C.amber, false);
+    txt('五件重型护具，全扣在一个人身上', 0, 0, 26, C.amber, { align: 'center', valign: 'middle' });
+    ctx.restore();
+  }
+  const q = pop(t, 30.72, 0.18);
+  if (q > 0) {
+    ctx.save(); ctx.translate(660, 360); ctx.rotate(-0.05); ctx.scale(0.6 + 0.4 * q, 0.6 + 0.4 * q);
+    cpanel(-150, -52, 300, 104, 'rgba(16,22,40,0.92)', C.mint, false);
+    txt('1 人', 0, -34, 44, C.amber, { align: 'center', valign: 'middle' });
+    txt('+ AI 军团 ×5', 0, 22, 26, C.mint, { align: 'center', valign: 'middle' });
+    ctx.restore();
+  }
+}
+
+/* =======================================================================
+   镜头 9 · 五格透明工具箱（34.00 – 38.43）· 当前 0 / 5
+   ======================================================================= */
+const SLOT_T = [35.30, 35.42, 35.54, 35.66, 35.78];
+function shotToolbox(t) {
+  skyWith(MOODS.night, t);
+  drawMoon(250, 26, 0.5);
+  const p = eout(seg(t, 34.0, 34.5));
+  const y = Math.round(lerp(120, 56, p));
+  toolbox(30, y, 160, 56, i => (t >= SLOT_T[i] ? 0.35 + 0.65 * (1 - seg(t, SLOT_T[i], SLOT_T[i] + 0.5) * 0.55) : 0.25));
+  for (let i = 0; i < 5; i++) {
+    const a = seg(t, SLOT_T[i], SLOT_T[i] + 0.4);
+    if (a > 0 && a < 1) A(1 - a, () => { const sx = 30 + 7 + i * 30; R(sx, y + 8, 26, 42, AGENT[i]); });
+  }
+  for (let k = 0; k < 26; k++) {
+    const f0 = 34.2 + k * 0.14, a = seg(t, f0, f0 + 1.4);
+    if (a <= 0 || a >= 1) continue;
+    const x = 20 + hash(k * 3.1) * 180, yy = 150 - a * 90 - hash(k * 7.7) * 20;
+    A((1 - a) * 0.7, () => { R(x, yy, 1, 1, k % 3 ? C.amber : C.cream); });
+  }
+}
+function shotToolboxOverlay(t) {
+  const p = pop(t, 34.2, 0.18);
+  if (p > 0) {
+    ctx.save(); ctx.translate(420, 104); ctx.scale(0.8 + 0.2 * p, 0.8 + 0.2 * p);
+    txt('五格透明工具箱', 0, 0, 38, C.cream, { align: 'center', valign: 'middle', stroke: C.n0 });
+    ctx.restore();
+  }
+  for (let i = 0; i < 5; i++) {
+    if (t < SLOT_T[i] - 0.25) continue;
+    const q = pop(t, SLOT_T[i] - 0.25, 0.14); if (q <= 0) continue;
+    const sx = (30 + 7 + i * 30) * 4;
+    txt(String(i + 1), sx + 52, 252, 26, AGENT[i], { mono: true, align: 'center', stroke: C.n0 });
+    txt(SLOT_NAME[i], sx + 52, 452, 20, t >= SLOT_T[i] ? C.cream : C.dim, { align: 'center', stroke: C.n0 });
+  }
+  const c = pop(t, 36.2, 0.18);
+  if (c > 0) {
+    ctx.save(); ctx.translate(420, 520); ctx.scale(0.7 + 0.3 * c, 0.7 + 0.3 * c);
+    cpanel(-116, -32, 232, 64, 'rgba(16,22,40,0.92)', C.amber, false);
+    txt('0 / 5', 0, 0, 40, C.amber, { mono: true, align: 'center', valign: 'middle' });
+    ctx.restore();
+  }
+  const d = seg(t, 36.7, 37.1);
+  if (d > 0) { ctx.globalAlpha = d; txt('每讲完一幕，收进一件', 800, 508, 22, C.mint, { align: 'right', stroke: C.n0 }); ctx.globalAlpha = 1; }
+}
+
+/* =======================================================================
+   镜头 10 · 片名《五十年造墙史》（38.43 – 42.862）
+   ======================================================================= */
+const TITLE = ['五', '十', '年', '造', '墙', '史'];
+const TITLE_T = [39.5444, 39.6157, 39.6842, 39.7542, 39.8303, 39.8966];
+function shotTitle(t) {
+  skyWith(MOODS.title, t);
+  drawMoon(252, 30, 0.9);
+  /* 流星 */
+  const ms = seg(t, 40.9, 41.7);
+  if (ms > 0 && ms < 1) {
+    const x = lerp(190, 60, ms), y = lerp(18, 62, ms);
+    for (let k = 0; k < 10; k++) A((1 - k / 10) * (1 - ms), () => R(x + k * 3, y - k * 1.4, 2, 1, k < 2 ? C.cream : C.amber));
+  }
+  /* 一砖一砖砌起来的矮墙 */
+  const n = Math.floor(seg(t, 38.5, 40.3) * 26);
+  for (let i = 0; i < n; i++) {
+    const row = Math.floor(i / 13), c = i % 13;
+    const x = 8 + c * 15 + (row % 2 ? 7 : 0), y = 130 - row * 9;
+    R(x, y, 14, 8, PAL[(i * 3 + row) % PAL.length]);
+    R(x, y, 14, 1, 'rgba(255,255,255,0.32)'); R(x, y + 6, 14, 2, 'rgba(0,0,0,0.26)');
+  }
+}
+function shotTitleOverlay(t) {
+  ctx.globalAlpha = seg(t, 38.5, 38.9); txt('— 像素科普长片 —', 420, 156, 24, C.dim, { align: 'center' }); ctx.globalAlpha = 1;
+  const S = 84, total = measure('五十年造墙史', S), x0 = 420 - total / 2;
+  let x = x0;
+  for (let i = 0; i < 6; i++) {
+    const w = measure(TITLE[i], S), p = pop(t, TITLE_T[i], 0.18);
+    if (p > 0) txt(TITLE[i], x, 206 - (1 - p) * 30, S, C.amber, { stroke: C.n0 });
+    x += w;
+  }
+  const sh = seg(t, 40.3, 41.7);
+  if (sh > 0 && sh < 1) {
+    ctx.save(); ctx.beginPath(); ctx.rect(x0 + sh * (total + 140) - 70, 190, 60, 130); ctx.clip();
+    x = x0; for (let i = 0; i < 6; i++) { const w = measure(TITLE[i], S); txt(TITLE[i], x, 206, S, '#fffbe0', { stroke: C.n0 }); x += w; }
+    ctx.restore();
+  }
+  const q = seg(t, 40.3, 40.8);
+  if (q > 0) {
+    ctx.globalAlpha = q;
+    txt('序幕 · 完', 420, 330, 34, C.cream, { align: 'center', stroke: C.n0 });
+    txt('五格透明工具箱  0 / 5  待收集', 420, 388, 22, C.mint, { align: 'center', stroke: C.n0 });
+    ctx.globalAlpha = 1;
+  }
+  const b = pop(t, 38.43, 0.18);
+  if (b > 0 && t < 39.5) {
+    ctx.save(); ctx.translate(140, 118); ctx.rotate(-0.08); ctx.scale(0.6 + 0.4 * b, 0.6 + 0.4 * b);
+    ctx.globalAlpha = clamp(1.6 - (t - 38.43) * 1.4);
+    txt('坐稳啦！', 0, 0, 44, C.coral, { align: 'center', valign: 'middle', stroke: C.n0 });
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+}
+
+/* =======================================================================
+   HUD
+   ======================================================================= */
+function yearLabel(t) {
+  if (t < 4.04) return '1947';
+  if (t < 5.05) return String(Math.round(lerp(1947, 2026, ease(seg(t, 4.04, 5.05)))));
+  if (t < 16.57) return '2026';
+  if (t < 20.76) return '1947 → 2026';
+  if (t < 25.77) return '半个世纪';
+  if (t < 29.82) return '大厂时代';
+  if (t < 34.0) return '2026';
+  if (t < 38.43) return '0 / 5';
+  return '序幕';
+}
+function drawHUD(t) {
+  g.fillStyle = 'rgba(255,255,255,0.10)'; g.fillRect(0, 178, PW, 2);
+  g.fillStyle = C.coral; g.fillRect(0, 178, Math.round(PW * clamp(t / DUR)), 2);
+  for (const L of CUES.lines) { g.fillStyle = t >= L.start ? C.cream : 'rgba(241,244,255,0.35)'; g.fillRect(Math.round(PW * L.start / DUR), 177, 1, 3); }
+}
+function drawHUDText(t) {
+  txt('五十年造墙史 · 序幕', 36, 20, 20, '#d9e2f8');
+  const y = yearLabel(t), mono = /^[0-9 ]+$/.test(y);
+  const w = measure(y, 22, mono) + 30;
+  cpanel(1244 - w, 12, w, 38, 'rgba(16,22,40,0.86)', C.coral, false);
+  txt(y, 1229, 20, 22, C.cream, { mono, align: 'right' });
+}
+
+/* =======================================================================
+   猫娘 Hajimi
+   ======================================================================= */
+const GIRL_SW = CUES.lines.map(L => [L.start, L.sprite]);
+const ALLCHARS = []; for (const L of CUES.lines) for (const c of L.chars) if (c[2] > c[1]) ALLCHARS.push(c);
+function lastCharStart(t) { let r = -1; for (const c of ALLCHARS) { if (c[1] <= t) r = c[1]; else break; } return r; }
+function speaking(t) { for (const c of ALLCHARS) if (t >= c[1] && t < c[2]) return true; return false; }
+function girlState(t) {
+  let sp = 'neutral', ts = 0;
+  for (const [tt, n] of GIRL_SW) if (t >= tt) { sp = n; ts = tt; }
+  const blinking = sp !== 'wink_deadpan' && (((t * 1000 + 900) % 3100) < 110);
+  const lcs = lastCharStart(t);
+  let bob = Math.sin(t * 1.7) * 2;
+  if (lcs >= 0 && t - lcs < 0.35) bob -= 5 * Math.exp(-(t - lcs) * 14);
+  if (speaking(t)) bob += (Math.floor(t * 20) % 2) ? -1 : 0;      /* 口型微动 */
+  let x = 842, y = 322, s = 400;
+  const p = seg(t, ts, ts + 0.16);
+  if (p < 1) s *= 1 + 0.06 * Math.sin(p * Math.PI);
+  return { sp: blinking ? 'blink' : sp, x, y: y + bob, s };
+}
+function drawGirl(t) {
+  const st = girlState(t), im = SPR[st.sp];
+  if (!im || !im.complete || !im.naturalWidth) return;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(im, Math.round(st.x), Math.round(st.y), st.s, st.s);
+}
+
+/* =======================================================================
+   字幕（10 张卡，整句常驻，逐字点亮，说完稳稳停留到下一卡开始）
+   ======================================================================= */
+const SUB_S = 30, SUB_X = 32, SUB_W = 800, SUB_BOTTOM = 704, SUB_ROW = 42, SUB_PADX = 22, SUB_MAXW = 736;
+const BREAK = '，。；：！？、';
+const HANG = BREAK + '”’）》—';
+const OPEN = '“‘（《';
+const isMonoTok = s => /^[A-Za-z0-9._\-]+$/.test(s);
+const KW = [['1947', C.amber], ['八十年', C.amber], ['AI', C.amber], ['分身', C.amber], ['魔法', C.lav], ['回旋镖', C.amber],
+  ['保命法器', C.amber], ['大厂', C.amber], ['一人带AI军团', C.mint], ['五格透明工具箱', C.amber], ['五十年造墙史', C.amber]];
+const SUBLINES = CUES.lines.map(L => {
+  const flat = L.chars;
+  const s = flat.map(c => c[0]).join('');
+  const offs = []; let o = 0; for (const c of flat) { offs.push(o); o += c[0].length; }
+  const cols = new Array(flat.length).fill(null);
+  for (const [kw, col] of KW) {
+    let i = s.indexOf(kw);
+    while (i >= 0) {
+      for (let j = 0; j < flat.length; j++) { const a = offs[j], b = a + flat[j][0].length; if (a < i + kw.length && b > i) cols[j] = col; }
+      i = s.indexOf(kw, i + 1);
+    }
+  }
+  const toks = flat.map((c, i) => ({ text: c[0], t0: c[1], t1: c[2], col: cols[i], mono: isMonoTok(c[0]), w: measure(c[0], SUB_S, isMonoTok(c[0])) }));
+  const rows = []; let row = [], w = 0;
+  rows.push(row);
+  for (const tk of toks) {
+    if (w + tk.w > SUB_MAXW && row.length && !HANG.includes(tk.text)) {
+      let brk = -1;
+      for (let j = row.length - 1; j >= Math.max(0, row.length - 9); j--) if (BREAK.includes(row[j].text)) { brk = j; break; }
+      if (brk >= 0 && brk < row.length - 1) {
+        const moved = row.splice(brk + 1);
+        row = moved; rows.push(row);
+        w = moved.reduce((a, m) => a + m.w, 0);
+      } else { row = []; rows.push(row); w = 0; }
+    }
+    row.push(tk); w += tk.w;
+  }
+  for (let i = 0; i < rows.length - 1; i++) {
+    const r = rows[i];
+    if (r.length > 1 && OPEN.includes(r[r.length - 1].text)) rows[i + 1].unshift(r.pop());
+  }
+  return { L, rows, h: rows.length * SUB_ROW + 30 };
+});
+function drawSubtitle(t) {
+  let cur = null;
+  for (const S of SUBLINES) if (t >= S.L.start - 0.06 && t < S.L.hold) { cur = S; break; }
+  if (!cur) return;
+  const L = cur.L, h = cur.h, top = SUB_BOTTOM - h;
+  const a = clamp((t - (L.start - 0.06)) / 0.14) * clamp((L.hold - t) / 0.14);
+  ctx.globalAlpha = a;
+  ctx.fillStyle = 'rgba(0,0,0,0.30)'; ctx.fillRect(SUB_X + 8, top + 8, SUB_W, h);
+  ctx.fillStyle = C.panel; ctx.fillRect(SUB_X, top, SUB_W, h);
+  ctx.fillStyle = C.line; ctx.fillRect(SUB_X, top, SUB_W, 4); ctx.fillRect(SUB_X, SUB_BOTTOM - 4, SUB_W, 4);
+  ctx.fillStyle = C.coral; ctx.fillRect(SUB_X + 12, top - 30, 112, 30);
+  txt('Hajimi', SUB_X + 68, top - 27, 20, '#f6efe2', { align: 'center' });
+  const span = L.hold - L.start;
+  ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fillRect(SUB_X + 12, SUB_BOTTOM - 14, SUB_W - 24, 4);
+  ctx.fillStyle = C.line; ctx.fillRect(SUB_X + 12, SUB_BOTTOM - 14, (SUB_W - 24) * clamp((t - L.start) / span), 4);
+  ctx.fillStyle = C.cream; ctx.fillRect(SUB_X + 12 + (SUB_W - 24) * ((L.end - L.start) / span) - 2, SUB_BOTTOM - 18, 4, 12);
+  let y = top + 12, lastX = SUB_X + SUB_PADX, lastY = y;
+  for (const row of cur.rows) {
+    let x = SUB_X + SUB_PADX;
+    for (const tk of row) {
+      const lit = t >= tk.t0;
+      const speaking = tk.t1 > tk.t0 && t < tk.t1;
+      let s = tk.text, col = tk.col || C.cream;
+      if (s === '⟪♪⟫') { s = '♪♪♪'; col = [C.amber, C.line, C.lav][Math.floor(t * 18) % 3]; }
+      ctx.globalAlpha = a * (lit ? 1 : 0.30);
+      txt(s, x, y + (speaking ? -4 : 0), SUB_S, lit ? (speaking ? '#f0d59c' : col) : C.cream, { mono: tk.mono });
+      if (lit) { lastX = x + tk.w; lastY = y; }
+      x += tk.w;
+    }
+    y += SUB_ROW;
+  }
+  if (t < L.end && Math.floor(t * 3) % 2 === 0) {
+    ctx.globalAlpha = a * 0.8;
+    ctx.fillStyle = C.amber; ctx.fillRect(Math.round(lastX) + 4, lastY + 6, 10, 26);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- 镜头切换的柔和过场 ---------- */
+const SHOTS = [
+  [0, shot47, shot47Overlay], [4.0388, shotDoor, shotDoorOverlay], [8.1464, shotChatter, shotChatterOverlay],
+  [12.7071, shotMyth, shotMythOverlay], [16.5748, shotLedger, shotLedgerOverlay], [20.7649, shotPain, shotPainOverlay],
+  [25.772, shotGiants, shotGiantsOverlay], [29.8153, shotTwist, shotTwistOverlay], [34.0044, shotToolbox, shotToolboxOverlay],
+  [38.4283, shotTitle, shotTitleOverlay],
+];
+function drawVeil(t, idx) {
+  if (idx === 0) return;
+  const t0 = SHOTS[idx][0];
+  const k = 1 - seg(t, t0 - 0.06, t0 + 0.2);
+  if (k <= 0) return;
+  ctx.globalAlpha = k * 0.5; ctx.fillStyle = C.n0; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+  const k2 = 1 - seg(t, t0, t0 + 0.26);
+  if (k2 > 0 && t >= t0) { ctx.globalAlpha = k2 * 0.3; ctx.fillStyle = C.cream; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+}
+function draw(t) {
+  t = clamp(t, 0, DUR);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+  ctx.fillStyle = C.n0; ctx.fillRect(0, 0, W, H);
+  let idx = 0; for (let i = 0; i < SHOTS.length; i++) if (t >= SHOTS[i][0]) idx = i;
+  SHOTS[idx][1](t);
+  drawHUD(t);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(buf, 0, 0, W, H);
+  SHOTS[idx][2](t);
+  drawHUDText(t);
+  drawGirl(t);
+  drawSubtitle(t);
+  drawVeil(t, idx);
+}
+
+/* ---------- 时钟 ---------- */
+let external = false, t0 = performance.now(), paused = false, pausedAt = 0, lastT = 0;
+window.seekTo = s => { external = true; lastT = s; draw(s); };
+window.__BBS_DURATION__ = DUR;
+for (const im of Object.values(SPR)) im.addEventListener('load', () => { if (external) draw(lastT); });
+const q = new URLSearchParams(location.search);
+if (q.has('t')) { external = true; lastT = parseFloat(q.get('t')) || 0; draw(lastT); }
+else {
+  const loop = () => {
+    if (!external) {
+      if (!paused) { lastT = (performance.now() - t0) / 1000; draw(lastT); }
+      requestAnimationFrame(loop);
+    }
+  };
+  if (window.__BBS_CAPTURE_MODE__) draw(0); else requestAnimationFrame(loop);
+}
+addEventListener('keydown', e => {
+  if (e.code === 'Space') { paused = !paused; if (paused) pausedAt = performance.now(); else t0 = performance.now() - pausedAt * 1000; e.preventDefault(); }
+  if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') {
+    const d = (e.code === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 1 : 0.1);
+    const cur = paused ? pausedAt / 1000 : (performance.now() - t0) / 1000;
+    const nt = clamp(cur + d, 0, DUR); t0 = performance.now() - nt * 1000; pausedAt = nt * 1000;
+    if (!paused) draw(nt);
+  }
+  if (e.code === 'KeyR') { t0 = performance.now(); pausedAt = 0; }
+});
+})();
+</script>
+</body>
+</html>

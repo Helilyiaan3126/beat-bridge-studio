@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Vendor large binaries & soundfonts (keep repo lean; see README.md)
+vendor/fluidsynth/
+vendor/soundfonts/*.sf2
+vendor/soundfonts/*.SF2
+
+# Rendered media outputs & heavy raw uncropped sprites
+projects/*/out/
+projects/*/assets/sprites_raw/
+*.wav
+*.mp3
+*.mp4
+*.mid
+
+# Secrets & archives
+.env
+.env.*
+*.key
+*.pem
+*.zip
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

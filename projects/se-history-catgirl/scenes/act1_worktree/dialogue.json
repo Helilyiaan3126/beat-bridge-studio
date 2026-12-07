@@ -1,0 +1,122 @@
+[
+  {
+    "id": "a1_01_hook",
+    "emotion": "explaining",
+    "sprite": "explaining",
+    "beat": "act1_open_redpen",
+    "text": "第一件法器，要从一支全屋疯抢的红笔说起。",
+    "pause_after": 1.85
+  },
+  {
+    "id": "a1_02_1972",
+    "emotion": "normal",
+    "sprite": "neutral",
+    "beat": "1972_bell_labs_mainframe",
+    "text": "1972 年，全组人挤在同一台主机、同一个文件夹改代码。",
+    "pause_after": 2.20
+  },
+  {
+    "id": "a1_03_redpen",
+    "emotion": "explaining",
+    "sprite": "explaining",
+    "beat": "file_lock_tug_of_war",
+    "text": "怕互相覆盖，老工具给文件上锁，像全屋共用一支红笔。",
+    "pause_after": 2.25
+  },
+  {
+    "id": "a1_04_friday",
+    "emotion": "squint",
+    "sprite": "wink_deadpan",
+    "beat": "friday_lock_freeze_gag",
+    "text": "老张周五下班要是忘了还锁，全组整个周末只能干瞪眼！",
+    "pause_after": 2.70
+  },
+  {
+    "id": "a1_05_svn",
+    "emotion": "normal",
+    "sprite": "neutral",
+    "beat": "svn_merge_friday_red",
+    "text": "后来有了中央服务器，各拷一份干活，合代码却满屏撞红。",
+    "pause_after": 2.35
+  },
+  {
+    "id": "a1_06_linus",
+    "emotion": "startled",
+    "sprite": "surprised",
+    "beat": "2005_linus_rage_sparks",
+    "text": "2005 年工具断供，林纳斯暴怒两周，亲手搓出了 Git！",
+    "pause_after": 2.40
+  },
+  {
+    "id": "a1_07_dotgit",
+    "emotion": "excited",
+    "sprite": "cheerful_point",
+    "beat": "local_dotgit_cabinet",
+    "text": "Git 把整座档案柜搬进本机，切分支只要零点一秒！",
+    "pause_after": 2.25
+  },
+  {
+    "id": "a1_08_compile",
+    "emotion": "normal",
+    "sprite": "explaining",
+    "beat": "half_hour_compile_wipe",
+    "text": "可大项目编译要等半小时，切去修急 Bug，桌面瞬间白编。",
+    "pause_after": 2.45
+  },
+  {
+    "id": "a1_09_worktree",
+    "emotion": "excited",
+    "sprite": "cheerful_point",
+    "beat": "2015_worktree_folding_desk",
+    "text": "2015 年官方推出工作树，一秒在旁边支起第二张折叠桌！",
+    "pause_after": 2.40
+  },
+  {
+    "id": "a1_10_dust",
+    "emotion": "squint",
+    "sprite": "wink_deadpan",
+    "beat": "ten_years_dusty_corner_gag",
+    "text": "结果这神器积灰十年——人类只有一双手，根本写不来两份！",
+    "pause_after": 2.75
+  },
+  {
+    "id": "a1_11_2026ai",
+    "emotion": "startled",
+    "sprite": "surprised",
+    "beat": "2026_five_ai_arrive",
+    "text": "直到今天，你突然多了五个同时狂敲代码的 AI 分身！",
+    "pause_after": 2.25
+  },
+  {
+    "id": "a1_12_clash",
+    "emotion": "startled",
+    "sprite": "surprised",
+    "beat": "one_folder_overwrite_chaos",
+    "text": "五个 AI 挤进同一个文件夹，一秒钟就把代码改得稀巴烂。",
+    "pause_after": 2.40
+  },
+  {
+    "id": "a1_13_unfold",
+    "emotion": "excited",
+    "sprite": "cheerful_point",
+    "beat": "five_desks_unfold_gibberlink",
+    "text": "积灰十年的折叠桌瞬间觉醒，啪啪展开五张平行工位：[gibberlink:0.65]",
+    "pause_after": 2.50
+  },
+  {
+    "id": "a1_14_harvest",
+    "emotion": "normal",
+    "sprite": "explaining",
+    "beat": "clean_parallel_teardown",
+    "text": "每个 AI 各占一桌互不打架，干完活一秒优雅撤桌。",
+    "pause_after": 2.25
+  },
+  {
+    "id": "a1_15_toolbox",
+    "emotion": "excited",
+    "sprite": "wave_hello",
+    "beat": "toolbox_slot1_collect",
+    "text": "红笔与闪电折叠桌，第一件保命法器，稳稳入箱！",
+    "pause_after": 2.70
+  }
+]

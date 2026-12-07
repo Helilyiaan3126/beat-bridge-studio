@@ -1,0 +1,90 @@
+[
+  {
+    "id": "f01_open",
+    "emotion": "excited",
+    "sprite": "cheerful_point",
+    "beat": "2026_desk_toolbox_pop",
+    "text": "镜头回到 2026 年的书桌，五格透明工具箱，咔哒弹开！",
+    "pause_after": 2.15
+  },
+  {
+    "id": "f02_slot1",
+    "emotion": "explaining",
+    "sprite": "explaining",
+    "beat": "summon_1_worktree",
+    "text": "红笔与折叠桌展开平行工位，五个 AI 分身各占一桌。",
+    "pause_after": 2.15
+  },
+  {
+    "id": "f03_slot2",
+    "emotion": "explaining",
+    "sprite": "explaining",
+    "beat": "summon_2_docker",
+    "text": "粉笔圈与蓝集装箱罩成防爆沙盒，怎么折腾都伤不到真机。",
+    "pause_after": 2.15
+  },
+  {
+    "id": "f04_slot3",
+    "emotion": "explaining",
+    "sprite": "explaining",
+    "beat": "summon_3_lockfile",
+    "text": "十一行灰砖锻成锁文件，把地基零件和指纹焊得死死的。",
+    "pause_after": 2.15
+  },
+  {
+    "id": "f05_slot4",
+    "emotion": "explaining",
+    "sprite": "explaining",
+    "beat": "summon_4_mcp",
+    "text": "贝索斯传菜口进化成 USB-C，AI 一插就能指挥全场工具。",
+    "pause_after": 2.15
+  },
+  {
+    "id": "f06_slot5",
+    "emotion": "explaining",
+    "sprite": "explaining",
+    "beat": "summon_5_ci",
+    "text": "1947 年的飞蛾化作红绿灯考官，替你死守正式版大门。",
+    "pause_after": 2.25
+  },
+  {
+    "id": "f07_combine",
+    "emotion": "excited",
+    "sprite": "cheerful_point",
+    "beat": "super_factory_combine_gibberlink",
+    "text": "五件旧法器齐齐合体，点亮了你的个人超级工厂！[gibberlink:0.62]",
+    "pause_after": 2.65
+  },
+  {
+    "id": "f08_essence",
+    "emotion": "normal",
+    "sprite": "explaining",
+    "beat": "fifty_year_plain_truth",
+    "text": "五十年造墙史就一句大白话：野心涨十倍，就画道新边界。",
+    "pause_after": 2.60
+  },
+  {
+    "id": "f09_giants",
+    "emotion": "normal",
+    "sprite": "neutral",
+    "beat": "giants_half_century_armor",
+    "text": "前辈熬了半个世纪通宵，才给千人巨头造齐这五道装甲。",
+    "pause_after": 2.30
+  },
+  {
+    "id": "f10_you",
+    "emotion": "excited",
+    "sprite": "cheerful_point",
+    "beat": "solo_creator_full_armor",
+    "text": "今天一个人、一台电脑带一群 AI，就稳稳穿上了全套盔甲！",
+    "pause_after": 2.60
+  },
+  {
+    "id": "f11_farewell",
+    "emotion": "excited",
+    "sprite": "wave_hello",
+    "beat": "hajimi_wink_wave_outro",
+    "text": "谢谢陪伴！我是 Hajimi，愿你的代码一路全绿，下期见！",
+    "pause_after": 3.10
+  }
+]

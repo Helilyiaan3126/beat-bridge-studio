@@ -1,0 +1,122 @@
+[
+  {
+    "id": "a2_01_hook",
+    "emotion": "explaining",
+    "sprite": "explaining",
+    "beat": "act2_open_move_fail",
+    "text": "代码文件夹隔开了，可软件一搬家，照样当场罢工。",
+    "pause_after": 1.90
+  },
+  {
+    "id": "a2_02_dll",
+    "emotion": "normal",
+    "sprite": "neutral",
+    "beat": "1990s_dll_hell",
+    "text": "九十年代装新软件，换掉个共用零件，旧软件瞬间黑屏。",
+    "pause_after": 2.30
+  },
+  {
+    "id": "a2_03_noodle",
+    "emotion": "normal",
+    "sprite": "explaining",
+    "beat": "2am_cold_server_room",
+    "text": "凌晨两点在冷气机房吃泡面，敲错一个空格，全公司瘫痪。",
+    "pause_after": 2.40
+  },
+  {
+    "id": "a2_04_works",
+    "emotion": "squint",
+    "sprite": "wink_deadpan",
+    "beat": "works_on_my_machine_gag",
+    "text": "最后憋出千古名句：“可是在我电脑上明明能跑啊！”",
+    "pause_after": 2.85
+  },
+  {
+    "id": "a2_05_vm",
+    "emotion": "normal",
+    "sprite": "neutral",
+    "beat": "2000s_vm_nested_pc",
+    "text": "后来流行虚拟机，干脆在电脑里重装一整台假电脑。",
+    "pause_after": 2.25
+  },
+  {
+    "id": "a2_06_cruise",
+    "emotion": "squint",
+    "sprite": "wink_deadpan",
+    "beat": "cruise_ship_for_apples_gag",
+    "text": "稳是真稳，可为了运一箱苹果造艘邮轮，开机得等两分钟！",
+    "pause_after": 2.55
+  },
+  {
+    "id": "a2_07_1979",
+    "emotion": "explaining",
+    "sprite": "explaining",
+    "beat": "1979_chalk_circle_chroot",
+    "text": "其实早在 1979 年，前辈就在地板画过一道粉笔小黑屋。",
+    "pause_after": 2.45
+  },
+  {
+    "id": "a2_08_chroot",
+    "emotion": "normal",
+    "sprite": "explaining",
+    "beat": "chroot_illusion_room",
+    "text": "它哄程序说“这圈就是全世界”，抬头看不见外面真系统。",
+    "pause_after": 2.30
+  },
+  {
+    "id": "a2_09_linux",
+    "emotion": "normal",
+    "sprite": "neutral",
+    "beat": "namespaces_and_cgroups",
+    "text": "后来系统又补上独立房间号，并掐死每个程序的内存上限。",
+    "pause_after": 2.35
+  },
+  {
+    "id": "a2_10_docker",
+    "emotion": "excited",
+    "sprite": "cheerful_point",
+    "beat": "2013_docker_blue_container",
+    "text": "2013 年 Docker 把代码连同依赖，全封进轻巧蓝集装箱！",
+    "pause_after": 2.50
+  },
+  {
+    "id": "a2_11_fast",
+    "emotion": "excited",
+    "sprite": "cheerful_point",
+    "beat": "one_second_port_ship",
+    "text": "一秒开机，扔到全世界任何一台服务器，开箱分毫不差！",
+    "pause_after": 2.30
+  },
+  {
+    "id": "a2_12_2026ai",
+    "emotion": "startled",
+    "sprite": "surprised",
+    "beat": "2026_ai_rm_rf_scare",
+    "text": "到了 2026 年，手速飞快的 AI 抽风敲错删库命令怎么办？",
+    "pause_after": 2.45
+  },
+  {
+    "id": "a2_13_sandbox",
+    "emotion": "excited",
+    "sprite": "cheerful_point",
+    "beat": "glass_sandbox_drop_gibberlink",
+    "text": "把蓝箱反扣在 AI 头上变成防爆沙盒，里面火花四溅：[gibberlink:0.65]",
+    "pause_after": 2.50
+  },
+  {
+    "id": "a2_14_safe",
+    "emotion": "normal",
+    "sprite": "explaining",
+    "beat": "swap_box_host_safe",
+    "text": "就算里面炸成废墟，一秒换只新箱子，宿主机纹丝不动。",
+    "pause_after": 2.35
+  },
+  {
+    "id": "a2_15_toolbox",
+    "emotion": "excited",
+    "sprite": "wave_hello",
+    "beat": "toolbox_slot2_collect",
+    "text": "粉笔圈与小鲸鱼集装箱，第二件法器，咔哒收入工具箱！",
+    "pause_after": 2.70
+  }
+]
