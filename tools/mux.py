@@ -54,6 +54,7 @@ def mux_video_and_audio(video_mp4: Path, audio_wav: Path, out_mp4: Path) -> dict
         "-map", "0:v:0",
         "-map", "1:a:0",
         "-c:v", "copy",
+        "-af", "apad",
         "-c:a", "aac",
         "-b:a", "192k",
         "-shortest",
@@ -183,10 +184,13 @@ def assemble_scenes(clip_paths: list[Path], out_mp4: Path, reencode: bool = Fals
             v_dur = float(v_stream["duration"]) if v_stream and "duration" in v_stream else float(info["format"]["duration"])
             cmd.extend(["-i", str(p.resolve())])
             filters.append(f"[{idx}:v]setpts=PTS-STARTPTS[v{idx}]")
-            filters.append(
-                f"[{idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,"
-                f"apad=whole_dur={v_dur + 0.05:.6f},atrim=0:{v_dur:.6f},asetpts=PTS-STARTPTS[a{idx}]"
-            )
+            if any(s["codec_type"] == "audio" for s in info["streams"]):
+                filters.append(
+                    f"[{idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,"
+                    f"apad,atrim=duration={v_dur:.6f},asetpts=PTS-STARTPTS[a{idx}]"
+                )
+            else:
+                filters.append(f"anullsrc=r=48000:cl=stereo:d={v_dur:.6f}[a{idx}]")
             concat_inputs.append(f"[v{idx}][a{idx}]")
         filters.append(f"{''.join(concat_inputs)}concat=n={len(clip_paths)}:v=1:a=1[vout][aout]")
         cmd.extend([
