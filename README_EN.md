@@ -47,6 +47,6 @@ python -m unittest discover -s tests -v
 python scripts/check_hygiene.py --root .
 ```
 
-The four integration tests exercise browser capture, MIDI synthesis, Chinese voice blips, mixing and assembly. They require the tools above. The local hygiene check covers tracked files and new files that Git does not ignore.
+The integration tests exercise browser capture, MIDI synthesis, Chinese voice blips, mixing and assembly, including short soundtracks and video-only acts. They require the tools above. The local hygiene check covers tracked files and new files that Git does not ignore.
 
 [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

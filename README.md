@@ -47,6 +47,6 @@ python -m unittest discover -s tests -v
 python scripts/check_hygiene.py --root .
 ```
 
-四项集成测试实际运行网页录屏、MIDI 合成、中文拟声、混音和拼接，需要上述运行环境。本地卫生检查覆盖 Git 跟踪文件及未被忽略的新文件。
+集成测试实际运行网页录屏、MIDI 合成、中文拟声、混音和拼接，并验证短配乐和无音轨片段的处理，需要上述运行环境。本地卫生检查覆盖 Git 跟踪文件及未被忽略的新文件。
 
 [变更记录](CHANGELOG.md) · [贡献指南](CONTRIBUTING.md) · [MIT 许可证](LICENSE)

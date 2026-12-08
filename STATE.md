@@ -1,9 +1,9 @@
 # Beat Bridge Studio — 项目管理总账（STATE）
 
-- **最后更新**：2026-12-06（M4 全片 7 幕杀青与 `7分10秒` 完整长片总装完成）
-- **仓库状态**：纯本地 Git（`main` 分支，无 remote，暂不推送 GitHub）
+- **最后更新**：2026-12-08（修复短配乐合流截帧、无音轨分幕重编码拼接失败）
+- **仓库状态**：v0.1.0 已发布，工具链修复通过 PR 提交至 `main`。
 - **最新成品**：`projects/se-history-catgirl/out/50_years_of_walls_full_7m11s.mp4`（`1280×720` · 30fps · `430.47s` 音画零漂移 · `48 kHz` AAC · `-13.9 LUFS` · `78.56 MB`）
-- **工具链验证**：`python -m unittest discover -s tests -v`（4/4 通过：虚拟时钟 PNG 无损录屏 + FluidSynth 渲染 + `voice_blip` + 三轨侧链闪避与零漂移 `assemble` 拼接）
+- **工具链验证**：`python -m unittest discover -s tests -v`（6/6 通过，新增短配乐补静音和有声、无声分幕混合拼接回归测试）
 
 ---
 
